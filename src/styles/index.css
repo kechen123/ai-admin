@@ -1,0 +1,4 @@
+/* 全局样式入口：变量 → Semi 主题映射 → 基础样式 */
+@import './tokens.css';
+@import './semi-theme.css';
+@import './base.css';

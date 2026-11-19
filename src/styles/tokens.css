@@ -1,0 +1,62 @@
+/*
+ * 项目设计变量（唯一定义处）。
+ * 颜色、排版、间距、圆角、布局尺寸均以此为准；组件与页面只引用变量，不写魔法值。
+ */
+:root {
+  /* 品牌主色（蓝色）与主色衍生 */
+  --color-primary: #245bd8;
+  --color-primary-hover: #1e4dbf;
+  --color-primary-active: #1a43a6;
+  --color-primary-disabled: #a6bff0;
+  --color-primary-light: #eaf1fe;
+  --color-primary-light-hover: #dce8fd;
+  --color-primary-light-active: #c9dafb;
+
+  /* 中性背景与分割线 */
+  --color-bg-page: #f5f6f7;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f0f1f2;
+  --color-border: #dee0e3;
+  --color-border-strong: #c9ccd1;
+
+  /* 文字 */
+  --color-text-1: #1f2329;
+  --color-text-2: #646a73;
+  --color-text-3: #8f959e;
+  --color-text-inverse: #ffffff;
+
+  /* 排版：中文系统字体，14px 正文 */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-size-sm: 12px;
+  --font-size-body: 14px;
+  --font-size-lg: 16px;
+  --font-size-title: 22px; /* 页标题 20–24px */
+  --line-height-base: 1.5715;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* 间距：4px 基准 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* 圆角：默认 6px */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+
+  /* 布局尺寸 */
+  --sidebar-width: 216px;
+  --sidebar-width-collapsed: 56px;
+  --topbar-height: 52px;
+  --content-margin: 24px;
+  --control-height: 32px;
+
+  /* 阴影：主要用于浮层 */
+  --shadow-overlay: 0 4px 16px rgba(31, 35, 41, 0.12);
+}

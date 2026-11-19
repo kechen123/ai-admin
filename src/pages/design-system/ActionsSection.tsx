@@ -1,0 +1,31 @@
+import { Button, Toast } from '@douyinfe/semi-ui-19'
+
+function demoFeedback(text: string) {
+  Toast.info(text)
+}
+
+export function ActionsSection() {
+  return (
+    <section className="ds-section" aria-labelledby="ds-actions-title">
+      <h2 className="ds-section__title" id="ds-actions-title">
+        操作
+      </h2>
+      <div className="ds-row">
+        <Button type="primary" theme="solid" onClick={() => demoFeedback('主要操作（演示反馈）')}>
+          主要按钮
+        </Button>
+        <Button onClick={() => demoFeedback('次要操作（演示反馈）')}>次要按钮</Button>
+        <Button type="danger" theme="solid" onClick={() => demoFeedback('危险操作（演示反馈）')}>
+          危险按钮
+        </Button>
+        <Button disabled>禁用按钮</Button>
+        <Button type="primary" theme="solid" disabled>
+          禁用主要按钮
+        </Button>
+      </div>
+      <p className="ds-note">
+        主操作用主题色实心按钮（theme=&quot;solid&quot;），次操作用浅色次按钮，危险操作用危险色实心按钮并配文字说明；同一区域只放一个主操作。按钮文案直接说明动作。
+      </p>
+    </section>
+  )
+}

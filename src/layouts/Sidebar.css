@@ -1,0 +1,112 @@
+/* 侧栏：展开 216px / 收起 56px */
+
+.admin-sidebar {
+  flex: none;
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-surface);
+  border-right: 1px solid var(--color-border);
+  transition: width 0.18s ease;
+}
+
+.admin-shell--collapsed .admin-sidebar {
+  width: var(--sidebar-width-collapsed);
+}
+
+.admin-sidebar__brand {
+  flex: none;
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.admin-sidebar__logo {
+  flex: none;
+  display: block;
+}
+
+.admin-sidebar__name {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-1);
+  white-space: nowrap;
+}
+
+.admin-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2) 0;
+}
+
+.admin-nav__item {
+  padding: 1px var(--space-2);
+}
+
+.admin-nav__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  color: var(--color-text-2);
+  font-size: var(--font-size-body);
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-nav__link:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-1);
+}
+
+.admin-nav__link--active,
+.admin-nav__link--active:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-shell--collapsed .admin-nav__link {
+  justify-content: center;
+  padding: 0;
+}
+
+.admin-sidebar__footer {
+  flex: none;
+  padding: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-sidebar__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-2);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-sidebar__toggle:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-1);
+}
+
+.admin-shell--collapsed .admin-sidebar__toggle {
+  justify-content: center;
+  padding: 0;
+}

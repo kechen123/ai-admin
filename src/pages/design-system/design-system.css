@@ -1,0 +1,97 @@
+/* 设计系统页：分区用分割线与留白区分 */
+
+.ds-section + .ds-section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.ds-section__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-1);
+}
+
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ds-note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.ds-form-wrap {
+  max-width: 480px;
+}
+
+.ds-form-actions {
+  margin-top: var(--space-2);
+}
+
+.ds-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.ds-toolbar__reset {
+  margin-bottom: 1px;
+}
+
+/* 带标签的演示控件 */
+.ds-fields {
+  align-items: flex-end;
+}
+
+.ds-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ds-field__label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-2);
+}
+
+.ds-banner {
+  margin-top: var(--space-3);
+}
+
+/* 宽表格在自身容器内横向滚动，避免整页溢出 */
+.ds-table-wrap {
+  overflow-x: auto;
+}
+
+.ds-table-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) 0;
+  color: var(--color-text-2);
+}
+
+.ds-drawer-list {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.ds-drawer-list dt {
+  color: var(--color-text-2);
+}
+
+.ds-drawer-list dd {
+  margin: 0;
+  color: var(--color-text-1);
+}
