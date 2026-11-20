@@ -6,6 +6,7 @@ import { requirePermission } from './authGuard'
 import { userHandlers } from './userHandlers'
 import { productHandlers } from './productHandlers'
 import { categoryHandlers } from './categoryHandlers'
+import { roleHandlers } from './roleHandlers'
 
 export const handlers = [
   http.get(demoRecordsUrl, ({ request }) => {
@@ -28,4 +29,5 @@ export const handlers = [
   ...userHandlers,
   ...productHandlers,
   ...categoryHandlers,
+  ...roleHandlers,
 ]

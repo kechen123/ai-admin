@@ -4,7 +4,15 @@ import { Banner, Button, Form, Modal, SideSheet, useFormApi } from '@douyinfe/se
 import type { FormApi } from '@douyinfe/semi-ui-19/lib/es/form'
 import { ApiError } from '../../app/apiClient'
 
-type FormValues = Record<string, string | number>
+type FormValues = Record<string, string | number | string[]>
+
+/** 归一化结果比较：数组按内容比较（勾选组等数组字段），其余按引用比较 */
+function sameValue(left: unknown, right: unknown) {
+  if (Array.isArray(left) && Array.isArray(right)) {
+    return left.length === right.length && left.every((value, index) => value === right[index])
+  }
+  return left === right
+}
 
 export interface EditorStateProps<Fields> {
   visible: boolean
@@ -20,18 +28,20 @@ export interface EditorStateProps<Fields> {
 interface DirectoryEditorProps<Values extends FormValues, Fields extends object> extends EditorStateProps<Fields> {
   initial: Values
   normalize: (values: Values) => Fields
+  /** 可选标题覆盖（如「配置权限」类编辑器）；缺省按新增 / 编辑 + 实体名生成 */
+  title?: string
   children: ReactNode
 }
 
 export function DirectoryEditor<Values extends FormValues, Fields extends object>({
-  visible, editing, entity, saving, error, initial, normalize, onSave, onClose, onAfterClose, children,
+  visible, editing, entity, saving, error, initial, normalize, title: titleOverride, onSave, onClose, onAfterClose, children,
 }: DirectoryEditorProps<Values, Fields>) {
   const formId = useId()
   const bodyRef = useRef<HTMLDivElement>(null)
   const formRef = useRef<FormApi<Values>>(null)
   const discardOpener = useRef<HTMLElement | null>(null)
   const [discard, setDiscard] = useState(false)
-  const title = `${editing ? '编辑' : '新增'}${entity}`
+  const title = titleOverride ?? `${editing ? '编辑' : '新增'}${entity}`
   const fieldError = error instanceof ApiError && error.field && Object.hasOwn(initial, error.field) ? error : null
 
   useEffect(() => {
@@ -75,7 +85,7 @@ export function DirectoryEditor<Values extends FormValues, Fields extends object
               if (saving) return
               const fields = normalize(values)
               const original = normalize(initial)
-              if (editing && Object.entries(original).every(([key, value]) => value === fields[key as keyof Fields])) onClose()
+              if (editing && Object.entries(original).every(([key, value]) => sameValue(value, fields[key as keyof Fields]))) onClose()
               else onSave(fields)
             }}>
             {children}
