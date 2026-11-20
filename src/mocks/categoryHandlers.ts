@@ -2,7 +2,10 @@ import { http, HttpResponse } from 'msw'
 import { categoriesUrl } from '../pages/categories/categoriesApi'
 import type { CategoryFields, CategoryRow, ManagedCategory } from '../pages/categories/categoriesApi'
 import { checkParent, collectSubtreeIds } from '../pages/categories/categoryHierarchy'
+import { requirePermission } from './authGuard'
 import { createDemoStore, demoList, mockError, withDemoDelay } from './demoStore'
+import { guardedWrite } from './operationLog'
+import type { WriteOutcome } from './operationLog'
 import { categorySeed } from './categorySeed'
 
 const store = createDemoStore('categories', categorySeed)
@@ -15,42 +18,47 @@ function toRow(category: ManagedCategory, byId: Map<string, ManagedCategory>): C
 }
 
 /** 写入前基于最新存储做权威校验（唯一编码、层级、排序值），非法请求不写入任何数据 */
-async function writeCategory(request: Request, id?: string) {
+async function writeCategory(request: Request, id?: string): Promise<WriteOutcome> {
   const body = await request.json().catch(() => null) as Partial<CategoryFields> | null
-  if (!body || typeof body !== 'object' || Array.isArray(body)) return mockError('请输入有效的分类资料。')
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { response: mockError('请输入有效的分类资料。'), target: id ?? '' }
+  }
   const rows = store.read()
   const current = rows.find((row) => row.id === id)
-  if (id && !current) return mockError(missing, 404)
+  if (id && !current) return { response: mockError(missing, 404), target: id }
 
   const fields = { ...current, ...body }
   const name = typeof fields.name === 'string' ? fields.name.trim() : ''
   const code = typeof fields.code === 'string' ? fields.code.trim() : ''
   const parentId = fields.parentId ?? null
   const { sortOrder, status } = fields
-  if (!name) return mockError('请输入分类名称。', 400, 'name')
-  if (!code) return mockError('请输入分类编码。', 400, 'code')
-  if (parentId !== null && typeof parentId !== 'string') return mockError('请选择有效的上级分类。', 400, 'parentId')
+  const fail = (response: Response): WriteOutcome => ({ response, target: name || (id ?? '') })
+  if (!name) return fail(mockError('请输入分类名称。', 400, 'name'))
+  if (!code) return fail(mockError('请输入分类编码。', 400, 'code'))
+  if (parentId !== null && typeof parentId !== 'string') return fail(mockError('请选择有效的上级分类。', 400, 'parentId'))
   if (typeof sortOrder !== 'number' || !Number.isSafeInteger(sortOrder)) {
-    return mockError('排序值须为安全范围内的整数。', 400, 'sortOrder')
+    return fail(mockError('排序值须为安全范围内的整数。', 400, 'sortOrder'))
   }
-  if (status !== 'active' && status !== 'inactive') return mockError('请选择状态。', 400, 'status')
+  if (status !== 'active' && status !== 'inactive') return fail(mockError('请选择状态。', 400, 'status'))
   if (rows.some((row) => row.id !== id && row.code.toLowerCase() === code.toLowerCase())) {
-    return mockError('该编码已被其他分类使用。', 409, 'code')
+    return fail(mockError('该编码已被其他分类使用。', 409, 'code'))
   }
   const parentCheck = checkParent(rows, id, parentId)
-  if (parentCheck === 'missing') return mockError('上级分类不存在。', 400, 'parentId')
-  if (parentCheck !== 'ok') return mockError('不能选择自身或其子分类作为上级。', 400, 'parentId')
+  if (parentCheck === 'missing') return fail(mockError('上级分类不存在。', 400, 'parentId'))
+  if (parentCheck !== 'ok') return fail(mockError('不能选择自身或其子分类作为上级。', 400, 'parentId'))
 
   const category: ManagedCategory = {
     id: id ?? crypto.randomUUID(), name, code, parentId, sortOrder, status,
     updatedAt: new Date().toISOString(),
   }
   store.write([category, ...rows.filter((entry) => entry.id !== id)])
-  return HttpResponse.json(category, { status: current ? 200 : 201 })
+  return { response: HttpResponse.json(category, { status: current ? 200 : 201 }), target: name }
 }
 
 export const categoryHandlers = [
   http.get(categoriesUrl, ({ request }) => withDemoDelay(() => {
+    const denied = requirePermission(request, 'categories:view')
+    if (!denied.ok) return denied.response
     const rows = store.read()
     const byId = new Map(rows.map((row) => [row.id, row]))
     const nodeId = new URL(request.url).searchParams.get('nodeId')?.trim()
@@ -68,18 +76,32 @@ export const categoryHandlers = [
   // 树端点：全量数据（构树、父级名称与上级选择），不受列表搜索、分页和列表 scenario 影响；
   // 树的演示失败条件独立为 treeScenario=error
   http.get(`${categoriesUrl}/tree`, ({ request }) => withDemoDelay(() => {
+    const denied = requirePermission(request, 'categories:view')
+    if (!denied.ok) return denied.response
     const scenario = new URL(request.url).searchParams.get('treeScenario')
     if (scenario === 'error') return mockError('分类树请求失败。', 503)
     return HttpResponse.json({ categories: store.read() })
   })),
-  http.post(categoriesUrl, ({ request }) => store.mutate(() => writeCategory(request))),
-  http.patch(`${categoriesUrl}/:id`, ({ request, params }) => store.mutate(() => writeCategory(request, String(params.id)))),
+  http.post(categoriesUrl, ({ request }) => store.mutate(() => guardedWrite(
+    request, { module: '分类', action: 'create', permission: 'categories:create' },
+    () => writeCategory(request),
+  ))),
+  http.patch(`${categoriesUrl}/:id`, ({ request, params }) => store.mutate(() => guardedWrite(
+    request, { module: '分类', action: 'update', permission: 'categories:update' },
+    () => writeCategory(request, String(params.id)),
+  ))),
   // 删除前重新读取存储校验子分类，防止确认框打开期间数据变化
-  http.delete(`${categoriesUrl}/:id`, ({ params }) => store.mutate(() => {
-    const id = String(params.id)
-    const rows = store.read()
-    if (!rows.some((row) => row.id === id)) return mockError(missing, 404)
-    if (rows.some((row) => row.parentId === id)) return mockError(hasChildren, 409)
-    return store.remove(id, missing)
-  })),
+  http.delete(`${categoriesUrl}/:id`, ({ request, params }) => store.mutate(() => guardedWrite(
+    request, { module: '分类', action: 'delete', permission: 'categories:delete' },
+    () => {
+      const id = String(params.id)
+      const rows = store.read()
+      const current = rows.find((row) => row.id === id)
+      if (!current) return { response: mockError(missing, 404), target: id }
+      if (rows.some((row) => row.parentId === id)) {
+        return { response: mockError(hasChildren, 409), target: current.name }
+      }
+      return { response: store.remove(id, missing), target: current.name }
+    },
+  ))),
 ]

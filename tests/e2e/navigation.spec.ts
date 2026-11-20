@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { demoLogin } from './auth'
 
 const nav = (page: import('@playwright/test').Page) =>
   page.getByRole('navigation', { name: '主导航' })
+
+test.beforeEach(async ({ page }) => {
+  await demoLogin(page, 'admin')
+})
 
 test.describe('导航与菜单高亮', () => {
   test('点击菜单跳转，菜单高亮、页面标题与文档标题一致', async ({ page }) => {

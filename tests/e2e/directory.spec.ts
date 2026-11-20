@@ -1,5 +1,10 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
+import { apiFetch, demoLogin } from './auth'
+
+test.beforeEach(async ({ page }) => {
+  await demoLogin(page, 'admin')
+})
 
 for (const { path, api, entity, initialCount, firstName } of [
   { path: '/users', api: '/api/demo/users', entity: '用户', initialCount: '共 26 位用户', firstName: '林知远' },
@@ -121,19 +126,17 @@ test('旧分页响应迟到时不会覆盖当前列表或页码', async ({ page 
 test('两个页面并行局部更新会保留各自更新的字段', async ({ page, context }) => {
   const otherPage = await context.newPage()
   const pages = [page, otherPage]
+  // 每个标签页是独立的演示会话上下文，分别建立登录（顺序执行，避免与另一标签页的应用启动交错）
+  for (const tab of pages) await demoLogin(tab, 'admin')
   await Promise.all(pages.map(async (tab) => {
     await tab.goto('/products')
     await expect(tab.getByText('共 36 件商品')).toBeVisible()
   }))
 
-  const updates = await Promise.all(pages.map((tab, index) => tab.evaluate(async (fields) => {
-    const response = await fetch('/api/demo/products/product-1', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(fields),
-    })
-    return response.status
-  }, index === 0 ? { stock: 12 } : { price: 18.25 })))
+  const updates = await Promise.all(pages.map((tab, index) => apiFetch(tab, '/api/demo/products/product-1', {
+    method: 'PATCH',
+    body: index === 0 ? { stock: 12 } : { price: 18.25 },
+  }).then((result) => result.status)))
   expect(updates).toEqual([200, 200])
   await page.reload()
   const row = page.getByRole('row', { name: /HOME-001/ })

@@ -1,13 +1,26 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { Button } from '@douyinfe/semi-ui-19'
 import { ChevronRight } from 'lucide-react'
 import { findActiveRoute } from '../app/routes'
+import { useAuth } from '../app/authContext'
 import {
   readSidebarCollapsed,
   writeSidebarCollapsed,
 } from './sidebarPreference'
 import { Sidebar } from './Sidebar'
 import './AdminLayout.css'
+
+function AccountArea() {
+  const { status, user, logout } = useAuth()
+  if (status !== 'authenticated' || !user) return null
+  return (
+    <div className="admin-topbar__account">
+      <span className="admin-topbar__user" title={user.name}>{user.name}</span>
+      <Button theme="borderless" type="tertiary" onClick={() => void logout()}>退出</Button>
+    </div>
+  )
+}
 
 export function AdminLayout() {
   const location = useLocation()
@@ -36,6 +49,7 @@ export function AdminLayout() {
           <span className="admin-topbar__section">工作台</span>
           <ChevronRight size={14} aria-hidden="true" />
           <span className="admin-topbar__title">{pageTitle}</span>
+          <AccountArea />
         </header>
         <main className="admin-content">
           <Outlet />

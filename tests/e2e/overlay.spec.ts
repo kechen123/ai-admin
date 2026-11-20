@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { demoLogin } from './auth'
 
 test.describe('浮层：弹窗与抽屉', () => {
+  test.beforeEach(async ({ page }) => {
+    await demoLogin(page, 'admin')
+  })
+
   test('弹窗可确认、可取消，关闭后焦点回到触发按钮', async ({ page }) => {
     await page.goto('/design-system')
     const opener = page.getByRole('button', { name: '打开弹窗' })

@@ -48,8 +48,8 @@ export function createDemoStore<T extends DemoRow>(name: string, seed: T[]) {
   return { read, write, reset, remove, mutate }
 }
 
-export function mockError(message: string, status = 400, field?: string) {
-  return HttpResponse.json({ message, field }, { status })
+export function mockError(message: string, status = 400, field?: string, reason?: string) {
+  return HttpResponse.json({ message, field, reason }, { status })
 }
 
 export async function withDemoDelay(resolve: () => Response | Promise<Response>) {

@@ -3,6 +3,7 @@ import { Tooltip } from '@douyinfe/semi-ui-19'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { appRoutes } from '../app/routes'
+import { useAuth } from '../app/authContext'
 import './Sidebar.css'
 
 interface SidebarProps {
@@ -31,6 +32,9 @@ function BrandMark() {
 }
 
 export function Sidebar({ collapsed, activePath, onToggle }: SidebarProps) {
+  const { can } = useAuth()
+  // 侧栏入口按 Mock 返回的有效权限收口（页面访问、菜单可见和操作同源）
+  const items = appRoutes.filter((route) => can(route.permission))
   const maybeTooltip = (content: string, node: ReactNode) =>
     collapsed ? (
       <Tooltip content={content} position="right">
@@ -48,7 +52,7 @@ export function Sidebar({ collapsed, activePath, onToggle }: SidebarProps) {
       </div>
 
       <nav className="admin-nav" aria-label="主导航">
-        {appRoutes.map((route) => {
+        {items.map((route) => {
           const isActive = route.path === activePath
           const link = (
             <Link

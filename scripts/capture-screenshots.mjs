@@ -27,6 +27,17 @@ const page = await context.newPage()
 
 const saved = []
 
+/** 演示构建截图前以管理员演示账号登录（普通构建走无 MSW 模式，不需要登录） */
+async function demoLogin(page) {
+  await page.goto(`${baseURL}/`)
+  await page.evaluate(() => window.sessionStorage.removeItem('ai-admin:demo-session'))
+  await page.goto(`${baseURL}/login`)
+  await page.getByRole('button', { name: '登录', exact: true }).waitFor()
+  await page.getByRole('button', { name: /管理员/ }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await page.getByRole('button', { name: '退出' }).waitFor()
+}
+
 /**
  * 截图。注意：应用外壳在 .admin-content 内部滚动，fullPage 只能取到视口高度，
  * 因此整页截图需要临时把视口加高（tall）。
@@ -54,6 +65,7 @@ if (uiPolish) {
     { path: '/users', title: '用户管理', file: 'users-list.png' },
   ]
   try {
+    await demoLogin(page)
     for (const width of [1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 })
       for (const target of pages) {
@@ -101,6 +113,7 @@ if (uiPolish) {
 }
 
 // ---------- 桌面 1440x900 ----------
+if (!minimal) await demoLogin(page)
 await page.goto(`${baseURL}/`)
 await page.getByRole('heading', { name: '后台工作台' }).waitFor()
 await shoot('desktop-home.png', { description: '首页（侧栏展开）' })

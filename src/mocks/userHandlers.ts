@@ -1,33 +1,34 @@
 import { http, HttpResponse } from 'msw'
+import { hasPermission } from '../app/permissions'
 import { userDepartments, usersUrl } from '../pages/users/usersApi'
-import type { ManagedUser, UserFields } from '../pages/users/usersApi'
-import { createDemoStore, demoList, mockError, withDemoDelay } from './demoStore'
+import type { ManagedUser, UserWriteFields } from '../pages/users/usersApi'
+import { adminRoleId } from '../pages/system/roles/rolesApi'
+import { demoAdminUserId } from './authAccounts'
+import { requirePermission } from './authGuard'
+import { demoList, mockError, withDemoDelay } from './demoStore'
+import { guardedWrite } from './operationLog'
+import type { WriteOutcome } from './operationLog'
+import { rolesStore } from './roleStore'
+import type { DemoIdentity } from './sessionStore'
+import { announceSessionChange } from './sessionRefresh'
+import { readUsers, resetUsersStore, writeUsers, mutateUsers } from './userStore'
 
-const names = [
-  '林知远', '陈若宁', '周亦舟', '宋清禾', '许南初', '方舒阳', '顾念安', '陆怀川',
-  '沈溪月', '叶君言', '苏书容', '江云起', '程予白', '夏晴岚', '唐望舒', '闻新雨',
-  '简文嘉', '白思行', '钟语棠', '梁景明', '顾星遥', '罗以宁', '徐昭文', '谢向晚',
-  '韩景初', '严子航',
-]
-
-const seed: ManagedUser[] = names.map((name, index) => ({
-  id: String(index + 1),
-  name,
-  email: `user${String(index + 1).padStart(2, '0')}@example.com`,
-  department: userDepartments[index % userDepartments.length],
-  status: index % 5 === 4 ? 'inactive' : 'active',
-  notes: '',
-  updatedAt: new Date(Date.UTC(2026, 10, 17, 10, 30) - index * 3_600_000).toISOString(),
-}))
-const store = createDemoStore('users', seed)
 const missing = '该用户已不存在。'
 
-async function writeUser(request: Request, id?: string) {
-  const body = await request.json().catch(() => null) as Partial<UserFields> | null
-  if (!body || typeof body !== 'object' || Array.isArray(body)) return mockError('请输入有效的用户资料。')
-  const users = store.read()
+/**
+ * 写入前基于最新存储做权威校验：
+ * - 资料校验（必填、格式、唯一邮箱）
+ * - 分配角色独立校验（users:assign），防止仅有用户编辑权限的账号给自己或他人提权
+ * - 默认管理员保护：不能停用、不能移除管理员角色
+ */
+async function writeUser(request: Request, identity: DemoIdentity, id?: string): Promise<WriteOutcome> {
+  const body = await request.json().catch(() => null) as UserWriteFields | null
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { response: mockError('请输入有效的用户资料。'), target: id ?? '' }
+  }
+  const users = readUsers()
   const current = users.find((user) => user.id === id)
-  if (id && !current) return mockError(missing, 404)
+  if (id && !current) return { response: mockError(missing, 404), target: id }
 
   const fields = { ...current, ...body }
   const name = typeof fields.name === 'string' ? fields.name.trim() : ''
@@ -35,31 +36,90 @@ async function writeUser(request: Request, id?: string) {
   const department = userDepartments.find((value) => value === fields.department)
   const status = fields.status
   const notes = typeof fields.notes === 'string' ? fields.notes.trim() : ''
-  if (name.length < 2 || name.length > 30) return mockError('姓名须为 2–30 个字符。', 400, 'name')
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return mockError('请输入有效的邮箱地址。', 400, 'email')
-  if (!department) return mockError('请选择部门。', 400, 'department')
-  if (status !== 'active' && status !== 'inactive') return mockError('请选择状态。', 400, 'status')
-  if (notes.length > 200) return mockError('备注最多 200 个字符。', 400, 'notes')
+  const fail = (response: Response): WriteOutcome => ({ response, target: name || (id ?? '') })
+  if (name.length < 2 || name.length > 30) return fail(mockError('姓名须为 2–30 个字符。', 400, 'name'))
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return fail(mockError('请输入有效的邮箱地址。', 400, 'email'))
+  if (!department) return fail(mockError('请选择部门。', 400, 'department'))
+  if (status !== 'active' && status !== 'inactive') return fail(mockError('请选择状态。', 400, 'status'))
+  if (notes.length > 200) return fail(mockError('备注最多 200 个字符。', 400, 'notes'))
   if (users.some((user) => user.id !== id && user.email === email)) {
-    return mockError('该邮箱已被其他用户使用。', 409, 'email')
+    return fail(mockError('该邮箱已被其他用户使用。', 409, 'email'))
+  }
+
+  // 角色关联：未携带 roleIds 时保留原关联；携带且有变化时需要分配角色权限并校验角色存在
+  const currentRoleIds = current?.roleIds ?? []
+  let roleIds = currentRoleIds
+  if (body.roleIds !== undefined) {
+    const requested = Array.isArray(body.roleIds)
+      ? [...new Set(body.roleIds.filter((value): value is string => typeof value === 'string'))]
+      : null
+    if (requested === null) return fail(mockError('请选择有效的角色。', 400, 'roleIds'))
+    const unchanged = requested.length === currentRoleIds.length && requested.every((value) => currentRoleIds.includes(value))
+    if (!unchanged) {
+      if (!hasPermission(identity.permissions, 'users:assign')) {
+        return fail(mockError('当前账号没有分配角色的权限。', 403))
+      }
+      const known = new Set(rolesStore.read().map((role) => role.id))
+      if (requested.some((roleId) => !known.has(roleId))) {
+        return fail(mockError('选择的角色不存在，请刷新后重试。', 400, 'roleIds'))
+      }
+      roleIds = requested
+    }
+  }
+
+  if (id === demoAdminUserId) {
+    if (status !== 'active') return fail(mockError('默认管理员账号不能停用。', 400, 'status'))
+    if (!roleIds.includes(adminRoleId)) return fail(mockError('默认管理员账号必须保留管理员角色。', 400, 'roleIds'))
   }
 
   const user: ManagedUser = {
-    id: id ?? crypto.randomUUID(), name, email, department, status, notes,
+    id: id ?? crypto.randomUUID(), name, email, department, status, notes, roleIds,
     updatedAt: new Date().toISOString(),
   }
-  store.write([user, ...users.filter((entry) => entry.id !== id)])
-  return HttpResponse.json(user, { status: current ? 200 : 201 })
+  writeUsers([user, ...users.filter((entry) => entry.id !== id)])
+  announceSessionChange()
+  return { response: HttpResponse.json(user, { status: current ? 200 : 201 }), target: name }
 }
 
 export const userHandlers = [
-  http.get(usersUrl, ({ request }) => withDemoDelay(() => demoList(request, store.read(), (user, query) => {
-    const keyword = query.keyword.toLowerCase()
-    return (query.status === 'all' || user.status === query.status) &&
-      (user.name.toLowerCase().includes(keyword) || user.email.includes(keyword))
-  }, { name: (user) => user.name, email: (user) => user.email, department: (user) => user.department, status: (user) => user.status }))),
-  http.post(usersUrl, ({ request }) => store.mutate(() => writeUser(request))),
-  http.post(`${usersUrl}/reset`, () => store.mutate(store.reset)),
-  http.patch(`${usersUrl}/:id`, ({ request, params }) => store.mutate(() => writeUser(request, String(params.id)))),
-  http.delete(`${usersUrl}/:id`, ({ params }) => store.mutate(() => store.remove(String(params.id), missing))),
+  http.get(usersUrl, ({ request }) => withDemoDelay(() => {
+    const denied = requirePermission(request, 'users:view')
+    if (!denied.ok) return denied.response
+    return demoList(request, readUsers(), (user, query) => {
+      const keyword = query.keyword.toLowerCase()
+      return (query.status === 'all' || user.status === query.status) &&
+        (user.name.toLowerCase().includes(keyword) || user.email.includes(keyword))
+    }, { name: (user) => user.name, email: (user) => user.email, department: (user) => user.department, status: (user) => user.status })
+  })),
+  http.post(usersUrl, ({ request }) => mutateUsers(() => guardedWrite(
+    request, { module: '用户', action: 'create', permission: 'users:create' },
+    (identity) => writeUser(request, identity),
+  ))),
+  http.post(`${usersUrl}/reset`, ({ request }) => mutateUsers(() => guardedWrite(
+    request, { module: '用户', action: 'reset', permission: 'users:reset' },
+    () => {
+      const response = resetUsersStore()
+      announceSessionChange()
+      return { response, target: '全部用户' }
+    },
+  ))),
+  http.patch(`${usersUrl}/:id`, ({ request, params }) => mutateUsers(() => guardedWrite(
+    request, { module: '用户', action: 'update', permission: 'users:update' },
+    (identity) => writeUser(request, identity, String(params.id)),
+  ))),
+  http.delete(`${usersUrl}/:id`, ({ request, params }) => mutateUsers(() => guardedWrite(
+    request, { module: '用户', action: 'delete', permission: 'users:delete' },
+    () => {
+      const id = String(params.id)
+      const users = readUsers()
+      const current = users.find((user) => user.id === id)
+      if (id === demoAdminUserId) {
+        return { response: mockError('默认管理员账号不能删除。', 400), target: current?.name ?? id }
+      }
+      if (!current) return { response: mockError(missing, 404), target: id }
+      writeUsers(users.filter((user) => user.id !== id))
+      announceSessionChange()
+      return { response: HttpResponse.json({ id }), target: current.name }
+    },
+  ))),
 ]

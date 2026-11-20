@@ -1,6 +1,11 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { demoLogin, apiFetch } from './auth'
+
+test.beforeEach(async ({ page }) => {
+  await demoLogin(page, 'admin')
+})
 
 /** 在页面内延迟命中 match 的 fetch（MSW 请求仍由 Service Worker 处理），用于控制树/列表返回顺序 */
 function delayRequests(page: Page, match: string, ms: number) {
@@ -231,10 +236,11 @@ test('上级选项排除自身及后代，直接 PATCH 非法上级被拒绝', a
   await expect(edit).toBeHidden()
 
   const attempt = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('ai-admin:demo-session')
     const patch = async (body: Record<string, unknown>): Promise<{ status: number; field?: string; message?: string }> => {
       const response = await fetch('/api/demo/categories/category-5', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(token ? { 'X-Demo-Session': token } : {}) },
         body: JSON.stringify(body),
       })
       return { status: response.status, ...(await response.json()) as { field?: string; message?: string } }
@@ -257,7 +263,10 @@ test('上级选项排除自身及后代，直接 PATCH 非法上级被拒绝', a
   expect(attempt.text.status).toBe(400)
 
   const stored = await page.evaluate(async () => {
-    const response = await fetch('/api/demo/categories/tree')
+    const token = window.sessionStorage.getItem('ai-admin:demo-session')
+    const response = await fetch('/api/demo/categories/tree', {
+      ...(token ? { headers: { 'X-Demo-Session': token } } : {}),
+    })
     return (await response.json()) as { categories: { id: string; parentId: string | null; sortOrder: number }[] }
   })
   const node = stored.categories.find((category) => category.id === 'category-5')
@@ -308,7 +317,7 @@ test('父节点删除被阻止，删除失败保留确认框并显示原因', as
   await keyword.press('Enter')
   await page.getByRole('button', { name: '删除 中性笔' }).click()
   const dialog = page.getByRole('dialog', { name: '删除分类' })
-  expect(await page.evaluate(async () => (await fetch('/api/demo/categories/category-14', { method: 'DELETE' })).status)).toBe(200)
+  expect((await apiFetch(page, '/api/demo/categories/category-14', { method: 'DELETE' })).status).toBe(200)
   await dialog.getByRole('button', { name: '删除' }).click()
   await expect(dialog.getByText('该分类已不存在。')).toBeVisible()
   await expect(dialog).toBeVisible()
@@ -509,8 +518,8 @@ test('删除选中的叶节点后可经 Tab 重新进入树并用方向键操作
   await expect(list.getByText('共 32 个分类')).toBeVisible()
   await expect(page).not.toHaveURL(/nodeId=/)
 
-  // Tab 从树前的可聚焦元素进入树，落点为可见 Tab 入口（全部分类），再用方向键操作
-  await page.getByRole('button', { name: '收起侧栏' }).focus()
+  // Tab 从树前的可聚焦元素（顶栏退出按钮）进入树，落点为可见 Tab 入口（全部分类），再用方向键操作
+  await page.getByRole('button', { name: '退出' }).focus()
   await page.keyboard.press('Tab')
   await expect(tree.getByRole('treeitem', { name: '全部分类' })).toBeFocused()
   await page.keyboard.press('ArrowDown')

@@ -1,10 +1,15 @@
 import { expect, test } from '@playwright/test'
+import { demoLogin } from './auth'
 
 /** 校验错误提示（Semi Form 渲染的错误文案，与占位文案区分定位） */
 const fieldError = (page: import('@playwright/test').Page, text: string) =>
   page.locator('.semi-form-field-error-message').filter({ hasText: text })
 
 test.describe('示例表单', () => {
+  test.beforeEach(async ({ page }) => {
+    await demoLogin(page, 'admin')
+  })
+
   test('空提交显示必填错误提示', async ({ page }) => {
     await page.goto('/design-system')
     await page.getByRole('button', { name: '提交' }).click()

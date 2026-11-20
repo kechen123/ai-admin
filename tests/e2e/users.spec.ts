@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { apiFetch, demoLogin } from './auth'
+
+test.beforeEach(async ({ page }) => {
+  await demoLogin(page, 'admin')
+})
 
 test('用户列表支持搜索、状态筛选、重置和分页', async ({ page }) => {
   await page.goto('/')
@@ -145,7 +150,7 @@ test('用户删除失败时保留确认弹窗并显示原因', async ({ page }) 
   await page.goto('/users')
   await page.getByRole('button', { name: '删除 林知远' }).click()
   const dialog = page.getByRole('dialog', { name: '删除用户' })
-  expect(await page.evaluate(async () => (await fetch('/api/demo/users/1', { method: 'DELETE' })).status)).toBe(200)
+  expect((await apiFetch(page, '/api/demo/users/1', { method: 'DELETE' })).status).toBe(200)
   await dialog.getByRole('button', { name: '删除' }).click()
   await expect(dialog.getByText('该用户已不存在。')).toBeVisible()
   await dialog.getByRole('button', { name: '取消' }).click()

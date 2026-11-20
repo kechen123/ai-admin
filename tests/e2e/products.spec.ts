@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { apiFetch, demoLogin } from './auth'
+
+test.beforeEach(async ({ page }) => {
+  await demoLogin(page, 'admin')
+})
 
 test('按名称、SKU、分类和状态筛选，并区分库存状态', async ({ page }) => {
   await page.goto('/')
@@ -114,7 +119,7 @@ test('批量状态更新遇到已移除商品时会反馈失败并保留其余�
   await page.getByRole('checkbox', { name: '选择 65W 氮化镓充电器' }).press('Space')
   await page.getByRole('button', { name: '批量下架' }).click()
   const down = page.getByRole('dialog', { name: '批量下架商品' })
-  expect(await page.evaluate(async () => (await fetch('/api/demo/products/product-2', { method: 'DELETE' })).status)).toBe(200)
+  expect((await apiFetch(page, '/api/demo/products/product-2', { method: 'DELETE' })).status).toBe(200)
   await down.getByRole('button', { name: '确认下架' }).click()
   await expect(down.getByText('部分商品已不存在，本次状态未修改。请重试。')).toBeVisible()
   await page.reload()

@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { demoLogin } from './auth'
 
 test.describe('示例数据表格', () => {
+  test.beforeEach(async ({ page }) => {
+    await demoLogin(page, 'admin')
+  })
+
   test('加载并展示示例记录', async ({ page }) => {
     await page.goto('/design-system')
     const grid = page.getByRole('grid')
@@ -87,6 +92,10 @@ test.describe('示例数据表格', () => {
     await expect(grid.getByText('示例记录 001')).toBeVisible()
   })
 
+})
+
+test.describe('演示拦截启动失败', () => {
+  // 未登录上下文：演示拦截不可用时无法建立会话，页面保留导航并显示提示
   test('演示拦截启动失败时，页面可用且不发送示例请求', async ({ page }) => {
     await page.addInitScript(() => {
       ServiceWorkerContainer.prototype.register = () =>

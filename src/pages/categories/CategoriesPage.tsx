@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Button, Table } from '@douyinfe/semi-ui-19'
 import type { ColumnProps } from '@douyinfe/semi-ui-19/lib/es/table'
 import { useSearchParams } from 'react-router-dom'
+import { useAuth } from '../../app/authContext'
 import { applyListQueryUpdate, readStringParam } from '../../app/demoList'
 import { useDirectoryConfirmation } from '../directory/DirectoryConfirmation'
 import { useDirectoryEditor } from '../directory/useDirectoryEditor'
@@ -23,6 +24,7 @@ import './categories.css'
 
 function CategoryDirectory() {
   const addRef = useRef<HTMLDivElement>(null)
+  const { can } = useAuth()
   const [params, setParams] = useSearchParams()
   const treeScenario: TreeScenario = params.get('treeScenario') === 'error' ? 'error' : 'normal'
   // 与列表共享缓存前缀、独立查询键：refresh 会同时刷新列表与树；树的演示失败条件独立于列表 scenario
@@ -91,8 +93,8 @@ function CategoryDirectory() {
       title: '操作', key: 'actions', width: 126,
       render: (_value, category) => (
         <RowActions name={category.name} disabled={list.isPlaceholderData}
-          onEdit={(button) => editor.open(button, category)}
-          onDelete={(button) => confirmation.ask(button, {
+          onEdit={can('categories:update') ? (button) => editor.open(button, category) : undefined}
+          onDelete={can('categories:delete') ? (button) => confirmation.ask(button, {
             title: '删除分类', label: '删除', danger: true,
             description: `确定删除「${category.name}」吗？这会移除此条演示记录。`,
             run: async () => {
@@ -100,7 +102,7 @@ function CategoryDirectory() {
               await refresh()
               return '已删除分类'
             },
-          })} />
+          }) : undefined} />
       ),
     },
   ]
@@ -122,7 +124,8 @@ function CategoryDirectory() {
             )}
         </section>
         <div className="categories-main">
-          <DirectoryHeader entity="分类" addRef={addRef} onAdd={editor.open} />
+          <DirectoryHeader entity="分类" addRef={addRef}
+            onAdd={can('categories:create') ? editor.open : undefined} />
           <DirectoryFilterBar entity="分类" keywordLabel="分类名称或编码" applied={query}
             statuses={categoryStatusLabels} onApply={(filters) => update({ ...filters, page: 1 })} />
           <DirectoryTable entity="分类" totalLabel="个分类" total={list.isError ? 0 : (list.data?.total ?? 0)}

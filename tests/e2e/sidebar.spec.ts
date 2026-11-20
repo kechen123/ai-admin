@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { demoLogin } from './auth'
+
+test.beforeEach(async ({ page }) => {
+  await demoLogin(page, 'admin')
+})
 
 test.describe('侧栏展开与折叠', () => {
   test('默认展开；收起后保留图标与名称提示，刷新后偏好保持', async ({ page }) => {

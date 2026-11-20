@@ -49,7 +49,8 @@ export function DirectoryPage({ entity, children }: DirectoryPageProps) {
 interface DirectoryHeaderProps {
   entity: string
   addRef: RefObject<HTMLDivElement | null>
-  onAdd: (button: HTMLElement) => void
+  /** 主操作（新增）可选：无权限时不提供，按钮隐藏 */
+  onAdd?: (button: HTMLElement) => void
   /** 次操作（如「恢复演示数据」）可选：不提供时只保留主操作 */
   onReset?: (button: HTMLElement) => void
 }
@@ -63,8 +64,10 @@ export function DirectoryHeader({ entity, addRef, onAdd, onReset }: DirectoryHea
           <Button theme="borderless" type="tertiary" onClick={(event) => onReset(event.currentTarget)}>恢复演示数据</Button>
         ) : null}
         <div ref={addRef}>
-          <Button type="primary" theme="solid" icon={<Plus size={16} aria-hidden="true" />}
-            onClick={(event) => onAdd(event.currentTarget)}>新增{entity}</Button>
+          {onAdd ? (
+            <Button type="primary" theme="solid" icon={<Plus size={16} aria-hidden="true" />}
+              onClick={(event) => onAdd(event.currentTarget)}>新增{entity}</Button>
+          ) : null}
         </div>
       </div>
     </header>
@@ -162,15 +165,26 @@ export function DirectoryEmpty({ entity, error, filtered, onRetry }: {
   ) : <Empty className="directory-table__empty" description={filtered ? `未找到符合条件的${entity}` : `暂无${entity}`} />
 }
 
-export function RowActions({ name, disabled, onEdit, onDelete }: {
-  name: string; disabled: boolean; onEdit: (button: HTMLElement) => void; onDelete: (button: HTMLElement) => void
+export function RowActions({ name, disabled, extra, onEdit, onDelete }: {
+  name: string
+  disabled: boolean
+  /** 通用扩展位：业务行内附加操作（如启停、配置权限） */
+  extra?: ReactNode
+  /** 编辑 / 删除可选：无权限时不提供，按钮隐藏 */
+  onEdit?: (button: HTMLElement) => void
+  onDelete?: (button: HTMLElement) => void
 }) {
   return (
     <div className="directory-table__actions">
-      <Button theme="borderless" aria-label={`编辑 ${name}`} disabled={disabled}
-        onClick={(event) => onEdit(event.currentTarget)}>编辑</Button>
-      <Button theme="borderless" type="danger" aria-label={`删除 ${name}`} disabled={disabled}
-        onClick={(event) => onDelete(event.currentTarget)}>删除</Button>
+      {extra}
+      {onEdit ? (
+        <Button theme="borderless" aria-label={`编辑 ${name}`} disabled={disabled}
+          onClick={(event) => onEdit(event.currentTarget)}>编辑</Button>
+      ) : null}
+      {onDelete ? (
+        <Button theme="borderless" type="danger" aria-label={`删除 ${name}`} disabled={disabled}
+          onClick={(event) => onDelete(event.currentTarget)}>删除</Button>
+      ) : null}
     </div>
   )
 }

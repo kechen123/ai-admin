@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Button, Table, Tag } from '@douyinfe/semi-ui-19'
 import type { ColumnProps } from '@douyinfe/semi-ui-19/lib/es/table'
 import { useLocation } from 'react-router-dom'
+import { useAuth } from '../../app/authContext'
 import { useDirectoryConfirmation } from '../directory/DirectoryConfirmation'
 import { useDirectoryEditor } from '../directory/useDirectoryEditor'
 import {
@@ -34,6 +35,7 @@ function StockCell({ stock }: { stock: number }) {
 
 function ProductDirectory() {
   const addRef = useRef<HTMLDivElement>(null)
+  const { can } = useAuth()
   const { search } = useLocation()
   const [selection, setSelection] = useState<{ search: string; ids: string[] }>()
   if (selection && selection.search !== search) setSelection(undefined)
@@ -83,8 +85,8 @@ function ProductDirectory() {
       title: '操作', key: 'actions', width: 126,
       render: (_value, product) => (
         <RowActions name={product.name} disabled={list.isPlaceholderData}
-          onEdit={(button) => editor.open(button, product)}
-          onDelete={(button) => confirmation.ask(button, {
+          onEdit={can('products:update') ? (button) => editor.open(button, product) : undefined}
+          onDelete={can('products:delete') ? (button) => confirmation.ask(button, {
             title: '删除商品', label: '删除', danger: true,
             description: `确定删除「${product.name}」吗？这会移除此条演示记录。`,
             run: async () => {
@@ -93,15 +95,16 @@ function ProductDirectory() {
               await refresh()
               return '已删除商品'
             },
-          })} />
+          }) : undefined} />
       ),
     },
   ]
 
   return (
     <>
-      <DirectoryHeader entity="商品" addRef={addRef} onAdd={editor.open}
-        onReset={(button) => confirmation.ask(button, {
+      <DirectoryHeader entity="商品" addRef={addRef}
+        onAdd={can('products:create') ? editor.open : undefined}
+        onReset={can('products:reset') ? (button) => confirmation.ask(button, {
           title: '恢复商品演示数据', label: '恢复', danger: true,
           description: '恢复后，当前浏览器中的商品演示数据将还原为初始记录。',
           run: async () => {
@@ -110,7 +113,7 @@ function ProductDirectory() {
             await refresh()
             return '已恢复商品演示数据'
           },
-        })} />
+        }) : undefined} />
       <DirectoryFilterBar entity="商品" keywordLabel="商品名称或 SKU" applied={query}
         statuses={productStatusLabels} select={productCategorySelect} onApply={(filters) => update({ ...filters, page: 1 })} />
       <DirectoryTable entity="商品" totalLabel="件商品" total={list.isError ? 0 : (list.data?.total ?? 0)}
@@ -126,13 +129,13 @@ function ProductDirectory() {
         ) : null}>
         <Table className="products-table__grid" rowKey="id" size="small" columns={columns}
           dataSource={rows} pagination={false} loading={list.isFetching}
-          rowSelection={{
+          rowSelection={can('products:update') ? {
             width: 44,
             disabled: list.isPlaceholderData,
             selectedRowKeys: selected,
             getCheckboxProps: (product) => ({ 'aria-label': `选择 ${product.name}`, disabled: list.isPlaceholderData }),
             onChange: (ids = []) => setSelection({ search, ids: ids.map(String) }),
-          }}
+          } : undefined}
           empty={<DirectoryEmpty entity="商品" error={list.isError}
             filtered={Boolean(query.keyword || query.status !== 'all' || query.category !== 'all')}
             onRetry={() => void list.refetch()} />} />

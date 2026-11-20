@@ -17,7 +17,12 @@ export interface UserFields {
 export interface ManagedUser extends UserFields {
   id: string
   updatedAt: string
+  /** 关联角色的稳定 ID（启用角色授权的并集决定有效权限） */
+  roleIds: string[]
 }
+
+/** 用户写入请求体：编辑资料时可附带角色关联（分配角色单独校验权限） */
+export type UserWriteFields = Partial<UserFields> & { roleIds?: string[] }
 
 export function fetchUsers(query: ListQuery, signal: AbortSignal) {
   return apiRequest<ListResult<ManagedUser>>(`${usersUrl}?${listSearchParams(query)}`, { signal })
