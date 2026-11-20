@@ -1,4 +1,4 @@
-import { Building2, FolderTree, House, Package, Palette, Shield, Users } from 'lucide-react'
+import { Building2, FolderTree, House, ListChecks, Package, Palette, Shield, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { matchRoutes } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { DesignSystemPage } from '../pages/design-system/DesignSystemPage'
 import { HomePage } from '../pages/home/HomePage'
 import { ProductsPage } from '../pages/products/ProductsPage'
 import { DepartmentsPage } from '../pages/system/departments/DepartmentsPage'
+import { MenusPage } from '../pages/system/menus/MenusPage'
 import { RolesPage } from '../pages/system/roles/RolesPage'
 import { UsersPage } from '../pages/users/UsersPage'
 
@@ -41,6 +42,7 @@ export const appRoutes: AppRoute[] = [
   { id: 'design-system', path: '/design-system', title: '设计系统', icon: Palette, permission: 'design-system:view', element: <DesignSystemPage /> },
   { id: 'roles', path: '/system/roles', title: '角色管理', icon: Shield, permission: 'roles:view', element: <RolesPage /> },
   { id: 'departments', path: '/system/departments', title: '部门管理', icon: Building2, permission: 'departments:view', element: <DepartmentsPage /> },
+  { id: 'menus', path: '/system/menus', title: '菜单管理', icon: ListChecks, permission: 'menus:view', element: <MenusPage /> },
 ]
 
 /** 按完整路径匹配当前路由（首页按完整路径匹配；未知路径返回 undefined） */

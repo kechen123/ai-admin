@@ -2,8 +2,8 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Tooltip } from '@douyinfe/semi-ui-19'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import { appRoutes } from '../app/routes'
-import { useAuth } from '../app/authContext'
+import { useNavModel } from '../app/navigation'
+import type { NavDisplayNode } from '../app/navigation'
 import './Sidebar.css'
 
 interface SidebarProps {
@@ -32,9 +32,8 @@ function BrandMark() {
 }
 
 export function Sidebar({ collapsed, activePath, onToggle }: SidebarProps) {
-  const { can } = useAuth()
-  // 侧栏入口按 Mock 返回的有效权限收口（页面访问、菜单可见和操作同源）
-  const items = appRoutes.filter((route) => can(route.permission))
+  // 侧栏与顶栏、文档标题共用解析后的菜单数据（同一份持久化菜单树）
+  const { tree } = useNavModel()
   const maybeTooltip = (content: string, node: ReactNode) =>
     collapsed ? (
       <Tooltip content={content} position="right">
@@ -44,6 +43,35 @@ export function Sidebar({ collapsed, activePath, onToggle }: SidebarProps) {
       node
     )
 
+  const renderNode = (node: NavDisplayNode): ReactNode => {
+    if (node.type === 'group') {
+      // 隐藏父节点时整棵子树已收起；无可见子项的组不占导航
+      return (
+        <div className="admin-nav__group" key={node.id}>
+          {collapsed ? null : <div className="admin-nav__group-label">{node.name}</div>}
+          {node.children.map(renderNode)}
+        </div>
+      )
+    }
+    const isActive = node.path === activePath
+    const link = (
+      <Link
+        to={node.path ?? '/'}
+        className={isActive ? 'admin-nav__link admin-nav__link--active' : 'admin-nav__link'}
+        aria-current={isActive ? 'page' : undefined}
+        aria-label={collapsed ? node.name : undefined}
+      >
+        <node.icon size={16} strokeWidth={2} aria-hidden="true" focusable="false" />
+        {collapsed ? null : <span className="admin-nav__label">{node.name}</span>}
+      </Link>
+    )
+    return (
+      <div className="admin-nav__item" key={node.id}>
+        {maybeTooltip(node.name, link)}
+      </div>
+    )
+  }
+
   return (
     <aside className="admin-sidebar">
       <div className="admin-sidebar__brand">
@@ -52,25 +80,7 @@ export function Sidebar({ collapsed, activePath, onToggle }: SidebarProps) {
       </div>
 
       <nav className="admin-nav" aria-label="主导航">
-        {items.map((route) => {
-          const isActive = route.path === activePath
-          const link = (
-            <Link
-              to={route.path}
-              className={isActive ? 'admin-nav__link admin-nav__link--active' : 'admin-nav__link'}
-              aria-current={isActive ? 'page' : undefined}
-              aria-label={collapsed ? route.title : undefined}
-            >
-              <route.icon size={16} strokeWidth={2} aria-hidden="true" focusable="false" />
-              {collapsed ? null : <span className="admin-nav__label">{route.title}</span>}
-            </Link>
-          )
-          return (
-            <div className="admin-nav__item" key={route.path}>
-              {maybeTooltip(route.title, link)}
-            </div>
-          )
-        })}
+        {tree.map(renderNode)}
       </nav>
 
       <div className="admin-sidebar__footer">

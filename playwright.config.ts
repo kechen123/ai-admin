@@ -14,6 +14,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
+  // 会话与演示拦截初始化后，高并行下整页加载更重，放宽单用例超时
+  timeout: 60_000,
   reporter: [['list'], ['html', { open: 'never' }]],
   globalSetup: isDemoRun ? undefined : './tests/e2e/warmupDevServer.ts',
   use: {

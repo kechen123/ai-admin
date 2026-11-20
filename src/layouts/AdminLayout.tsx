@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Button } from '@douyinfe/semi-ui-19'
 import { ChevronRight } from 'lucide-react'
 import { findActiveRoute } from '../app/routes'
+import { useNavModel } from '../app/navigation'
 import { useAuth } from '../app/authContext'
 import {
   readSidebarCollapsed,
@@ -27,7 +28,9 @@ export function AdminLayout() {
   const [collapsed, setCollapsed] = useState<boolean>(() => readSidebarCollapsed())
 
   const activeRoute = findActiveRoute(location.pathname)
-  const pageTitle = activeRoute?.title ?? '页面不存在'
+  // 顶栏标题与侧栏、文档标题共用解析后的菜单数据（无菜单项时回退注册标题）
+  const { titleFor } = useNavModel()
+  const pageTitle = titleFor(location.pathname)
 
   useEffect(() => {
     document.title = `${pageTitle} · 后台工作台`

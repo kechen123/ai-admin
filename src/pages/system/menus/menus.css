@@ -1,0 +1,5 @@
+/* 菜单管理页面专属样式 */
+
+.menus-table__grid {
+  min-width: 1080px;
+}
