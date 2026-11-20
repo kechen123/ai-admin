@@ -1,5 +1,5 @@
-# Logs
-logs
+# Logs（只忽略根目录的临时日志目录，不波及业务源码目录）
+/logs
 *.log
 npm-debug.log*
 yarn-debug.log*
