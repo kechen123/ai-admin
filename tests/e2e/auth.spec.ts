@@ -59,9 +59,14 @@ test('会话过期后恢复被拒，提示重新登录', async ({ page }) => {
   // 等会话在页面内建立完成，再篡改过期时间
   await expect(page.locator('.admin-topbar__user')).toHaveText('陈若宁')
   await expireDemoSessions(page)
-  await page.reload()
+  // 通过会话刷新通知触发重新校验（与撤权刷新同一条路径）
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('ai-admin:session-changed')))
   await expect(page).toHaveURL(/\/login\?redirect=/)
   await expect(page.getByText('演示会话已过期，请重新登录。')).toBeVisible()
+  // 过期退出后刷新不会再恢复会话
+  await page.reload()
+  await expect(page).toHaveURL(/\/login/)
+  await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible()
 })
 
 test('拒绝外部、协议相对和循环回跳目标', async ({ page }) => {
