@@ -23,6 +23,9 @@ test('默认菜单分组与标题共用解析后的菜单数据', async ({ page 
 
 test('菜单编辑后侧栏立即更新，刷新后保留', async ({ page }) => {
   await page.goto('/system/menus')
+  const keyword = page.getByRole('form', { name: '菜单筛选' }).getByRole('textbox', { name: '菜单名称或路由' })
+  await keyword.fill('用户管理')
+  await keyword.press('Enter')
   await page.getByRole('button', { name: '编辑 用户管理' }).click()
   const edit = page.getByRole('dialog', { name: '编辑菜单' })
   await edit.getByRole('textbox', { name: '菜单名称*' }).fill('用户中心')

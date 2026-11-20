@@ -115,6 +115,18 @@ export const menuSeed: ManagedMenu[] = [
     updatedAt: '2026-11-15T09:00:00.000Z',
   },
   {
+    id: 'menu-dictionaries',
+    name: '数据字典',
+    type: 'page',
+    routeId: 'dictionaries',
+    icon: 'book-open',
+    parentId: 'menu-system',
+    sortOrder: 50,
+    visible: true,
+    permission: 'dictionaries:view',
+    updatedAt: '2026-11-15T09:00:00.000Z',
+  },
+  {
     id: 'menu-design',
     name: '设计系统',
     type: 'page',
