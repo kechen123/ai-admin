@@ -20,3 +20,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.users-roles {
+  margin-bottom: var(--space-3);
+}
+
+.users-roles__readonly {
+  margin: 0;
+  color: var(--color-text-2);
+}

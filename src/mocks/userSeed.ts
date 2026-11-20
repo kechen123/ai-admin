@@ -1,4 +1,3 @@
-import { userDepartments } from '../pages/users/usersApi'
 import type { ManagedUser } from '../pages/users/usersApi'
 
 const names = [
@@ -7,6 +6,9 @@ const names = [
   '简文嘉', '白思行', '钟语棠', '梁景明', '顾星遥', '罗以宁', '徐昭文', '谢向晚',
   '韩景初', '严子航',
 ]
+
+/** 种子部门 ID（与 v1 四个部门名称的映射一致：产品设计 / 工程研发 / 客户运营 / 组织行政） */
+const seedDepartmentIds = ['dept-design', 'dept-engineering', 'dept-cs', 'dept-org']
 
 /** 演示账号绑定的角色：管理员 / 普通员工 / 只读人员（稳定 ID 与 authAccounts 一致） */
 function seedRoleIds(index: number): string[] {
@@ -24,7 +26,7 @@ export const userSeed: ManagedUser[] = names.map((name, index) => ({
   id: String(index + 1),
   name,
   email: `user${String(index + 1).padStart(2, '0')}@example.com`,
-  department: userDepartments[index % userDepartments.length],
+  departmentId: seedDepartmentIds[index % seedDepartmentIds.length],
   status: index % 5 === 4 ? 'inactive' : 'active',
   notes: '',
   roleIds: seedRoleIds(index),

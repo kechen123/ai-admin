@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Avatar, Table } from '@douyinfe/semi-ui-19'
 import type { ColumnProps } from '@douyinfe/semi-ui-19/lib/es/table'
 import { useAuth } from '../../app/authContext'
@@ -9,19 +10,38 @@ import {
   DirectoryTable, RowActions,
 } from '../directory/DirectoryList'
 import { useDirectoryList } from '../directory/useDirectoryList'
+import { fetchDepartmentOptions } from '../system/departments/departmentsApi'
+import { fetchRoleOptions } from '../system/roles/rolesApi'
 import { UserEditor } from './UserEditor'
 import { deleteUser, fetchUsers, resetUsers, saveUser, userStatusLabels } from './usersApi'
-import type { ManagedUser } from './usersApi'
+import type { UserFields, UserRow } from './usersApi'
 import './users.css'
 
 function UserDirectory() {
   const addRef = useRef<HTMLDivElement>(null)
   const { can } = useAuth()
   const { query, list, update, refresh } = useDirectoryList('demo-users', fetchUsers, userStatusLabels)
-  const editor = useDirectoryEditor('用户', saveUser, refresh, addRef)
+  const editor = useDirectoryEditor<UserRow, UserFields>('用户', saveUser, refresh, addRef)
   const confirmation = useDirectoryConfirmation(addRef)
+  const canEdit = can('users:create') || can('users:update')
+  const canAssign = can('users:assign')
 
-  const columns: ColumnProps<ManagedUser>[] = [
+  // 用户表单所需的最小选项数据（与管理页完整列表分别授权）；
+  // 部门 / 角色改名后经缓存前缀失效，一次刷新选项与关联显示
+  const departmentOptions = useQuery({
+    queryKey: ['demo-departments', 'options'],
+    queryFn: ({ signal }) => fetchDepartmentOptions(signal),
+    enabled: canEdit,
+    retry: false,
+  })
+  const roleOptions = useQuery({
+    queryKey: ['demo-roles', 'options'],
+    queryFn: ({ signal }) => fetchRoleOptions(signal),
+    enabled: canAssign,
+    retry: false,
+  })
+
+  const columns: ColumnProps<UserRow>[] = [
     {
       title: '用户名称', dataIndex: 'name',
       render: (name: string) => (
@@ -31,11 +51,23 @@ function UserDirectory() {
         </span>
       ),
     },
-    { title: '邮箱', dataIndex: 'email', width: '30%', ellipsis: { showTitle: true } },
-    { title: '部门', dataIndex: 'department', width: 122 },
+    { title: '邮箱', dataIndex: 'email', width: '24%', ellipsis: { showTitle: true } },
+    {
+      title: '部门', dataIndex: 'departmentName', width: 120, ellipsis: { showTitle: true },
+      render: (departmentName: string | null) => (
+        <span title={departmentName ?? '未分配'}>{departmentName ?? '—'}</span>
+      ),
+    },
+    {
+      title: '角色', dataIndex: 'roleNames', width: 150, ellipsis: { showTitle: true },
+      render: (roleNames: string[]) => {
+        const text = roleNames.length ? roleNames.join('、') : '未分配'
+        return <span title={text}>{text}</span>
+      },
+    },
     {
       title: '状态', dataIndex: 'status', width: 88,
-      render: (status: ManagedUser['status']) =>
+      render: (status: UserRow['status']) =>
         <DirectoryStatus active={status === 'active'}>{userStatusLabels[status]}</DirectoryStatus>,
     },
     {
@@ -66,7 +98,7 @@ function UserDirectory() {
         onAdd={can('users:create') ? editor.open : undefined}
         onReset={can('users:reset') ? (button) => confirmation.ask(button, {
           title: '恢复用户演示数据', label: '恢复', danger: true,
-          description: '恢复后，当前浏览器中的用户演示数据将还原为初始记录。',
+          description: '恢复后，当前浏览器中的用户演示数据将还原为初始记录（保留现有的角色与部门配置）。',
           run: async () => {
             await resetUsers()
             await refresh()
@@ -83,7 +115,10 @@ function UserDirectory() {
           loading={list.isFetching} empty={<DirectoryEmpty entity="用户" error={list.isError}
             filtered={Boolean(query.keyword || query.status !== 'all')} onRetry={() => void list.refetch()} />} />
       </DirectoryTable>
-      <UserEditor user={editor.row} {...editor.editorProps} />
+      <UserEditor user={editor.row} canAssign={canAssign}
+        departments={departmentOptions.data?.departments ?? []}
+        roles={roleOptions.data?.roles ?? []}
+        {...editor.editorProps} />
       {confirmation.dialog}
     </>
   )

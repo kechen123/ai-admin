@@ -73,6 +73,17 @@ export function fetchRoleMembers(id: string, signal: AbortSignal) {
   return apiRequest<{ members: RoleMember[] }>(`${rolesUrl}/${id}/members`, { signal })
 }
 
+/** 用户表单所需的最小角色选项数据（分配角色独立授权） */
+export interface RoleOption {
+  id: string
+  name: string
+  status: keyof typeof roleStatusLabels
+}
+
+export function fetchRoleOptions(signal: AbortSignal) {
+  return apiRequest<{ roles: RoleOption[] }>(`${rolesUrl}/options`, { signal })
+}
+
 /** 角色资料保存（名称、编码、状态）；配置权限走 saveRolePermissions，分别校验 */
 export function saveRole(fields: RoleFields, id?: string) {
   return sendJson<ManagedRole>(id ? `${rolesUrl}/${id}` : rolesUrl, id ? 'PATCH' : 'POST', fields)

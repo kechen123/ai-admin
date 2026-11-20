@@ -7,6 +7,7 @@ import { userHandlers } from './userHandlers'
 import { productHandlers } from './productHandlers'
 import { categoryHandlers } from './categoryHandlers'
 import { roleHandlers } from './roleHandlers'
+import { departmentHandlers } from './departmentHandlers'
 
 export const handlers = [
   http.get(demoRecordsUrl, ({ request }) => {
@@ -30,4 +31,5 @@ export const handlers = [
   ...productHandlers,
   ...categoryHandlers,
   ...roleHandlers,
+  ...departmentHandlers,
 ]

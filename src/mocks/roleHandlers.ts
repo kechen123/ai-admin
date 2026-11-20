@@ -3,7 +3,7 @@ import {
   adminRoleId, isLockedRole, normalizeRolePermissions, rolesUrl,
 } from '../pages/system/roles/rolesApi'
 import type { ManagedRole, RoleFields, RoleMember, RoleRow } from '../pages/system/roles/rolesApi'
-import { requirePermission } from './authGuard'
+import { requireAnyPermission, requirePermission } from './authGuard'
 import { demoList, mockError, withDemoDelay } from './demoStore'
 import { guardedWrite } from './operationLog'
 import type { OperationAction, WriteOutcome } from './operationLog'
@@ -96,6 +96,14 @@ export const roleHandlers = [
       .filter((user) => user.roleIds.includes(id))
       .map((user) => ({ id: user.id, name: user.name, status: user.status }))
     return HttpResponse.json({ members })
+  })),
+  // 用户表单所需的最小角色选项数据：独立授权（分配角色），与管理页完整列表分开
+  http.get(`${rolesUrl}/options`, ({ request }) => withDemoDelay(() => {
+    const denied = requireAnyPermission(request, ['users:assign'])
+    if (!denied.ok) return denied.response
+    const options = rolesStore.read()
+      .map((role) => ({ id: role.id, name: role.name, status: role.status }))
+    return HttpResponse.json({ roles: options })
   })),
   http.post(rolesUrl, ({ request }) => rolesStore.mutate(() => guardedWrite(
     request, { module: '角色', action: 'create', permission: 'roles:create' },
