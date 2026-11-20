@@ -38,14 +38,85 @@ export interface OperationLog {
 const storageKey = 'ai-admin:demo-operation-logs-v1'
 const maxEntries = 500
 
-function readLogs(): OperationLog[] {
+/**
+ * 演示种子记录（只含允许的摘要字段，供管理页与截图展示；不来自真实请求）。
+ * 首次写入落盘前读取回退到种子。
+ */
+export const operationLogSeed: OperationLog[] = [
+  {
+    id: 'log-seed-1',
+    at: '2026-11-17T09:12:00.000Z',
+    operator: '陈若宁',
+    module: '用户',
+    action: 'update',
+    target: '许南初',
+    result: 'success',
+    detail: '',
+  },
+  {
+    id: 'log-seed-2',
+    at: '2026-11-17T14:30:00.000Z',
+    operator: '陈若宁',
+    module: '商品',
+    action: 'batch',
+    target: '3 件商品',
+    result: 'success',
+    detail: '',
+  },
+  {
+    id: 'log-seed-3',
+    at: '2026-11-18T10:05:00.000Z',
+    operator: '陈若宁',
+    module: '用户',
+    action: 'create',
+    target: '验收示例',
+    result: 'failure',
+    detail: '该邮箱已被其他用户使用。',
+  },
+  {
+    id: 'log-seed-4',
+    at: '2026-11-18T16:20:00.000Z',
+    operator: '陈若宁',
+    module: '角色',
+    action: 'grant',
+    target: '普通员工',
+    result: 'success',
+    detail: '',
+  },
+  {
+    id: 'log-seed-5',
+    at: '2026-11-19T08:45:00.000Z',
+    operator: '陈若宁',
+    module: '菜单',
+    action: 'config',
+    target: '商品管理',
+    result: 'success',
+    detail: '',
+  },
+  {
+    id: 'log-seed-6',
+    at: '2026-11-19T11:02:00.000Z',
+    operator: '陈若宁',
+    module: '用户',
+    action: 'reset',
+    target: '全部用户',
+    result: 'success',
+    detail: '',
+  },
+]
+
+export function readOperationLogs(): OperationLog[] {
   try {
     const saved = globalThis.localStorage.getItem(storageKey)
     const rows: unknown = saved === null ? null : JSON.parse(saved)
-    return Array.isArray(rows) ? rows as OperationLog[] : []
+    return Array.isArray(rows) ? rows as OperationLog[] : operationLogSeed
   } catch {
-    return []
+    return operationLogSeed
   }
+}
+
+function readLogs(): OperationLog[] {
+  return readOperationLogs()
 }
 
 function writeLogs(rows: OperationLog[]) {

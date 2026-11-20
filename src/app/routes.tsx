@@ -1,4 +1,4 @@
-import { BookOpen, Building2, FolderTree, House, ListChecks, Package, Palette, Shield, Users } from 'lucide-react'
+import { BookOpen, Building2, FolderTree, House, ListChecks, Package, Palette, ScrollText, Shield, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { matchRoutes } from 'react-router-dom'
@@ -9,6 +9,7 @@ import { HomePage } from '../pages/home/HomePage'
 import { ProductsPage } from '../pages/products/ProductsPage'
 import { DepartmentsPage } from '../pages/system/departments/DepartmentsPage'
 import { DictionariesPage } from '../pages/system/dictionaries/DictionariesPage'
+import { OperationLogsPage } from '../pages/system/logs/LogsPage'
 import { MenusPage } from '../pages/system/menus/MenusPage'
 import { RolesPage } from '../pages/system/roles/RolesPage'
 import { UsersPage } from '../pages/users/UsersPage'
@@ -45,6 +46,7 @@ export const appRoutes: AppRoute[] = [
   { id: 'departments', path: '/system/departments', title: '部门管理', icon: Building2, permission: 'departments:view', element: <DepartmentsPage /> },
   { id: 'menus', path: '/system/menus', title: '菜单管理', icon: ListChecks, permission: 'menus:view', element: <MenusPage /> },
   { id: 'dictionaries', path: '/system/dictionaries', title: '数据字典', icon: BookOpen, permission: 'dictionaries:view', element: <DictionariesPage /> },
+  { id: 'logs', path: '/system/operation-logs', title: '操作日志', icon: ScrollText, permission: 'logs:view', element: <OperationLogsPage /> },
 ]
 
 /** 按完整路径匹配当前路由（首页按完整路径匹配；未知路径返回 undefined） */

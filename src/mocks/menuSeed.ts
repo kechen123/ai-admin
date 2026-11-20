@@ -127,6 +127,18 @@ export const menuSeed: ManagedMenu[] = [
     updatedAt: '2026-11-15T09:00:00.000Z',
   },
   {
+    id: 'menu-logs',
+    name: '操作日志',
+    type: 'page',
+    routeId: 'logs',
+    icon: 'scroll-text',
+    parentId: 'menu-system',
+    sortOrder: 60,
+    visible: true,
+    permission: 'logs:view',
+    updatedAt: '2026-11-15T09:00:00.000Z',
+  },
+  {
     id: 'menu-design',
     name: '设计系统',
     type: 'page',

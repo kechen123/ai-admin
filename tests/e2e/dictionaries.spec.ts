@@ -21,7 +21,7 @@ test('类型列表与筛选，内置用户状态示例', async ({ page }) => {
 
   const items = await apiFetch(page, '/api/demo/dictionaries/dict-user-status/items')
   expect(items.status).toBe(200)
-  expect((items.body?.items as { name: string }[]).map((item) => item.name)).toEqual(['启用', '停用'])
+  expect(((items.body?.items ?? []) as { name: string }[]).map((item) => item.name)).toEqual(['启用', '停用'])
 })
 
 test('新增和编辑字典类型：全局唯一编码与启停', async ({ page }) => {
@@ -107,7 +107,7 @@ test('类型仍有项时拒绝删除并给出处理提示', async ({ page }) => 
 
   // 清空字典项后可删除
   const items = await apiFetch(page, '/api/demo/dictionaries/dict-product-status/items')
-  for (const item of (items.body?.items as { id: string }[])) {
+  for (const item of ((items.body?.items ?? []) as { id: string }[])) {
     expect((await apiFetch(page, `/api/demo/dictionaries/items/${item.id}`, { method: 'DELETE' })).status).toBe(200)
   }
   expect((await apiFetch(page, '/api/demo/dictionaries/dict-product-status', { method: 'DELETE' })).status).toBe(200)
