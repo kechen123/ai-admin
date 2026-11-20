@@ -30,7 +30,11 @@ body {
 
   /* 背景 */
   --semi-color-bg-0: var(--color-bg-surface);
-  --semi-color-nav-bg: var(--color-bg-surface);
+  --semi-color-nav-bg: var(--color-bg-nav);
+  --semi-color-fill-0: var(--color-bg-subtle);
+  --semi-color-fill-1: var(--color-border);
+  --semi-border-radius-small: var(--radius);
+  --semi-border-radius-medium: var(--radius-lg);
 
   /* 阴影（浮层） */
   --semi-color-shadow: var(--shadow-overlay);

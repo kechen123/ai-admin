@@ -1,9 +1,48 @@
-/* 设计系统页：分区用分割线与留白区分 */
+.ds-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
 
-.ds-section + .ds-section {
-  margin-top: var(--space-6);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-border);
+.ds-index a {
+  color: var(--color-text-2);
+  font-weight: var(--font-weight-medium);
+}
+
+.ds-index a:hover {
+  color: var(--color-primary);
+}
+
+.ds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.ds-stack {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.ds-section {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.ds-section[aria-labelledby="ds-data-title"] {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1000px) {
+  .ds-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .ds-section__title {
@@ -48,7 +87,9 @@
 
 /* 带标签的演示控件 */
 .ds-fields {
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  align-items: start;
 }
 
 .ds-field {

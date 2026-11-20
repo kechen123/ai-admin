@@ -37,16 +37,19 @@ a:hover {
   outline-offset: 1px;
 }
 
-/* 页面骨架：白色内容面 + 页标题结构（首页 / 设计系统 / 404 共用） */
 .page {
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
 }
 
 .page__header {
-  margin-bottom: var(--space-6);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
 }
 
 .page__title {
@@ -58,7 +61,8 @@ a:hover {
 }
 
 .page__desc {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-1) 0 0;
+  max-width: 65ch;
   color: var(--color-text-2);
 }
 

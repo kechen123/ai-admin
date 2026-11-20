@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 import { findActiveRoute } from '../app/routes'
 import {
   readSidebarCollapsed,
@@ -32,6 +33,8 @@ export function AdminLayout() {
       <Sidebar collapsed={collapsed} activePath={activeRoute?.path} onToggle={handleToggleCollapsed} />
       <div className="admin-main">
         <header className="admin-topbar">
+          <span className="admin-topbar__section">工作台</span>
+          <ChevronRight size={14} aria-hidden="true" />
           <span className="admin-topbar__title">{pageTitle}</span>
         </header>
         <main className="admin-content">

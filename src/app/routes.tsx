@@ -1,9 +1,12 @@
-import { House, Palette } from 'lucide-react'
+import { FolderTree, House, Package, Palette, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { matchRoutes } from 'react-router-dom'
+import { CategoriesPage } from '../pages/categories/CategoriesPage'
 import { DesignSystemPage } from '../pages/design-system/DesignSystemPage'
 import { HomePage } from '../pages/home/HomePage'
+import { ProductsPage } from '../pages/products/ProductsPage'
+import { UsersPage } from '../pages/users/UsersPage'
 
 /**
  * 路由与菜单的唯一配置来源：
@@ -23,6 +26,9 @@ export interface AppRoute {
 
 export const appRoutes: AppRoute[] = [
   { path: '/', title: '首页', icon: House, element: <HomePage /> },
+  { path: '/users', title: '用户管理', icon: Users, element: <UsersPage /> },
+  { path: '/products', title: '商品管理', icon: Package, element: <ProductsPage /> },
+  { path: '/categories', title: '分类管理', icon: FolderTree, element: <CategoriesPage /> },
   { path: '/design-system', title: '设计系统', icon: Palette, element: <DesignSystemPage /> },
 ]
 

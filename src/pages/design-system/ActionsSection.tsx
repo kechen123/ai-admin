@@ -22,9 +22,10 @@ export function ActionsSection() {
         <Button type="primary" theme="solid" disabled>
           禁用主要按钮
         </Button>
+        <Button type="primary" theme="solid" loading>加载中</Button>
       </div>
       <p className="ds-note">
-        主操作用主题色实心按钮（theme=&quot;solid&quot;），次操作用浅色次按钮，危险操作用危险色实心按钮并配文字说明；同一区域只放一个主操作。按钮文案直接说明动作。
+        每个区域保留一个主操作。提交期间显示加载状态，危险操作配明确的文字说明。
       </p>
     </section>
   )

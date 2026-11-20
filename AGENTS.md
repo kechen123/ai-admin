@@ -1,19 +1,24 @@
 # ai-admin — 后台工作台前端底座
 
-面向各类后台业务的通用前端底座。当前阶段：**Phase 1 基础工程与 UI 设计系统**（共用后台框架、示例首页、设计系统展示页）。界面借鉴飞书的浅色、紧凑布局与清晰交互反馈，使用本项目自己的品牌与视觉细节。后续业务模块一律在本底座上增量开发，沿用本文约定。
+面向各类后台业务的通用前端底座。当前阶段为 **Phase 3**，在 Phase 2（共用后台框架、示例首页、设计系统展示页以及用户和商品管理示例）之上增加分类管理（树 + 列表）与三个模块实际复用的 CRUD 基础抽象，业务模块开发规范见 [docs/module-development.md](docs/module-development.md)。界面采用浅色、紧凑布局与清晰交互反馈。后续业务模块在本底座上增量开发，沿用本文约定。
 
 ## 目录职责
 
 ```text
 src/
-  app/            应用入口（main.tsx）、全局 Provider（App.tsx）、路由与菜单配置（routes.tsx）
+  app/            应用入口、全局 Provider、路由与菜单、统一 API Client
   layouts/        后台布局（AdminLayout）、侧栏导航（Sidebar）、侧栏偏好存储（sidebarPreference.ts）
   pages/
     home/         示例首页
     design-system/ 组件示例与示例数据请求（各分区组件随页面维护）
+    users/        用户管理（/users，页面、表单、API）
+    products/     商品管理（/products，页面、表单、API、批量上下架）
+    categories/   分类管理（/categories，树 + 列表、表单、API、层级纯逻辑）
+    directory/    三个业务复用的 CRUD 基础：列表、筛选、抽屉、确认交互与查询 Hook
     NotFoundPage.tsx  未知路径提示与返回首页入口
   styles/         tokens.css（项目变量）、semi-theme.css（Semi 主题映射）、base.css（全局基础样式）
-  mocks/          MSW 浏览器端初始化与请求处理器、示例数据契约（demoData.ts）
+  mocks/          MSW 浏览器端初始化、业务处理器与种子、演示数据持久化
+docs/             业务模块开发规范（module-development.md）
 tests/e2e/        Playwright 用例
 scripts/          截图验证脚本（capture-screenshots.mjs）
 screenshots/      验证截图产物（dev / normal-build）
@@ -29,10 +34,10 @@ screenshots/      验证截图产物（dev / normal-build）
 | React 19 + TypeScript（strict）+ Vite 8 | `tsconfig.app.json` 开启 `strict`；`typecheck` = `tsc -b`（含 app / node / e2e 三个工程） |
 | Semi Design | 使用 **`@douyinfe/semi-ui-19`**（React 19 专用包）。入口 `src/app/main.tsx` **必须最先**导入 `@douyinfe/semi-ui-19/react19-adapter`，再导入其他模块。中文语言包：`@douyinfe/semi-ui-19/lib/es/locale/source/zh_CN`，经 `LocaleProvider` 注入 |
 | React Router 7 | `react-router-dom`（BrowserRouter + Routes）。菜单用 `Link`，按路由匹配结果设置 `aria-current="page"`，支持键盘访问 |
-| TanStack Query 5 | 仅示例请求使用（`useDemoRecords`）；示例查询 `retry: false`，失败态由页面提供「重试」按钮 `refetch` |
+| TanStack Query 5 | 管理设计系统及用户、商品、分类的演示请求；查询失败支持手动重试，业务数据变更后刷新对应缓存（分类的列表与树共用缓存前缀、不同查询键） |
 | MSW 3 | `src/mocks/`：`setupWorker` + `worker.start({ onUnhandledFrame: 'bypass' })`（注意 v3 选项名为 `onUnhandledFrame`）。`public/mockServiceWorker.js` 由 `npx msw init public --save` 生成，升级 msw 后需重新生成 |
 | Lucide React | 补充导航与操作图标；组件内部图标用 Semi 自带 |
-| Vitest 5 + jsdom | 单测（`src/**/*.test.ts`），验证纯逻辑（侧栏偏好、筛选函数） |
+| Vitest 5 + jsdom | 单测（`src/**/*.test.ts`），验证纯逻辑（侧栏偏好、筛选函数、查询状态解析/序列化、分类层级） |
 | Playwright 1.65 | E2E（`tests/e2e/`），每个用例独立浏览器上下文；webServer 自动拉起 dev 或演示预览 |
 | oxlint | 脚手架自带 lint（脚手架未提供 ESLint，遵循脚手架配置；如需 ESLint 需另行引入） |
 
@@ -52,6 +57,10 @@ screenshots/      验证截图产物（dev / normal-build）
 3. 未知路径自动落入 `NotFoundPage`，不需要额外注册。
 4. 新增可复用布局结构才进 `layouts/`；新增视觉变量进 `styles/tokens.css` 并在 `semi-theme.css` 映射到 `--semi-*`。
 
+## 业务模块开发规范
+
+CRUD 业务模块的目录职责、标准参考实现（用户管理）、公共能力清单、职责划分、测试与接入清单统一维护在 [docs/module-development.md](docs/module-development.md)。新增业务模块按该文档执行：共享 CRUD 只用 `src/pages/directory` 现有能力，业务字段与校验留在 `src/pages/<业务>/` 和 `src/mocks/`，不向共享层加入按实体分支的逻辑。
+
 ## 命名规则
 
 - 组件文件 `PascalCase.tsx`；纯逻辑/工具 `camelCase.ts`；测试与源文件同名加 `.test.ts` / e2e 用 `*.spec.ts`。
@@ -61,17 +70,18 @@ screenshots/      验证截图产物（dev / normal-build）
 
 ## 示例数据边界
 
-- 只有 **一条**示例只读请求：`GET /api/demo/records?scenario=normal|empty|error`，契约与固定数据都在 `src/mocks/demoData.ts`（唯一数据来源）。
-- 场景参数仅用于演示加载 / 失败 / 重试 / 空状态，后续业务不得复用该接口或示例数据。
-- 开发环境及显式演示构建在设计系统的数据展示区按需启动 MSW，拦截就绪后才加载示例表格。拦截启动失败时，数据展示区给出提示，其余组件和导航可正常使用。
-- 普通构建仅显示演示模式入口说明，示例请求和拦截器均未启动。
+- `GET /api/demo/records?scenario=normal|empty|error` 为设计系统的只读状态演示。
+- 用户和商品分别通过 `/api/demo/users` 和 `/api/demo/products` 演示查询、新增、编辑与删除；分类通过 `/api/demo/categories`（分页列表）和 `/api/demo/categories/tree`（全量树数据）演示树 + 列表联动的 CRUD。各模块有独立处理器和持久化记录。用户、商品的「恢复演示数据」还原当前模块的初始记录（分类无该操作）。
+- 业务列表支持 URL 查询条件与分页。列表 API 支持 `sort` 和 `order`，默认按更新时间倒序。使用 `?scenario=empty` 或 `?scenario=error` 可以复现空态与失败。
+- 开发环境及显式演示构建在需要数据的页面按需启动 MSW，拦截就绪后才请求数据。拦截启动失败时，页面保留导航并显示提示。普通构建只显示演示模式说明。
 
 ## 交互规范（后续业务沿用）
 
 - **主次操作**：每个区域只放一个主操作（`type="primary" theme="solid"`）；次操作用默认浅色次按钮；文案直接说明动作。
 - **危险操作**：`type="danger"`（重点删除用 `theme="solid"`），必须配文字说明后果，不做纯图标按钮；确认后只产生演示/业务反馈。
 - **表单标签和错误提示**：标签置于控件上方，必填项在标签内标记；错误提示紧贴对应控件，写明原因与修复方式（如「请输入有效的邮箱地址」）；提交与重置有明确反馈。
-- **表格行操作**：放行尾；「查看/编辑详情」打开抽屉；批量或破坏性操作不放行内。筛选区提供关键字 + 状态 + 清空筛选，无匹配时给「无匹配记录」提示。
+- **列表骨架**：共用页面标题、主操作与内容区间距，页面外层采用平面结构。表格可使用独立描边表面，宽表格仅在容器内横向滚动。
+- **表格行操作**：查看和编辑放行尾，单条删除通过 Modal 二次确认。筛选区提供关键字、状态、搜索和重置。切换查询条件时回到第一页，分页变更期间保持表格高度，避免操作位置跳动。
 - **弹窗与抽屉**：需要确认后继续的短流程用弹窗（`Modal`，确认/取消/关闭 + Esc）；查看或编辑单条记录详情用抽屉（`SideSheet`，开启 Esc 关闭）。打开时焦点进入浮层，关闭后回到触发按钮。
 - **状态表达**：用可读文字（如「启用 / 停用 / 待审核」标签）表达状态，颜色仅作辅助。
 - **控件尺寸**：常规按钮与表单控件统一默认尺寸（32px）；页面全宽溢出受控，宽表格在自身容器内横向滚动（`.ds-table-wrap` 模式）。
@@ -98,13 +108,16 @@ npm run preview       # 预览 dist（默认 4173）
 ```bash
 node scripts/capture-screenshots.mjs          # 完整截图（需 dev 或演示构建）
 node scripts/capture-screenshots.mjs minimal  # 普通构建（仅首页 + 设计系统）
+node scripts/capture-screenshots.mjs ui-polish # 1280/1440/1920px 验证及四张截图
 # 环境变量：BASE_URL（默认 http://localhost:5173）、OUT_DIR（默认 screenshots）
 ```
 
-查看截图重点核对：控件高度（32px）、中文字体与 14px 正文 / 20–24px 页标题、4px 间距节奏、主色 #245BD8、键盘焦点环、浮层主题与阴影、窄窗口表格横向滚动与页面溢出。
+截图位于 `screenshots/ui-polish/`。核对侧栏（200px / 56px）、顶栏（50px）、控件高度（32px）、中文字体和字号（14px 正文、26px 页标题）、4px 间距、焦点样式、表格可读性和横向溢出。
+
+Phase 2 的 Playwright 布局用例检查 820、1280、1440 和 1920px。在 PowerShell 中设置 `$env:PHASE2_SCREENSHOTS='1'` 后运行 `npm run test:e2e -- tests/e2e/directory.spec.ts`，截图输出到 `screenshots/phase2/`。
 
 ## 后续阶段约定
 
 - 业务模块只在各自范围内新增页面、路由、样式与测试；不改动 `src/styles` 的既有变量语义、不绕过 `appRoutes` 配置。
-- 本阶段无后端、登录鉴权、权限、CRUD 引擎；引入这些能力时保持布局与主题入口不变，新增全局能力放在 `app/` 的 Provider 层。
+- 本阶段的业务 CRUD 由 MSW 提供。后续引入后端与登录权限时，沿用布局与主题入口；新增全局能力放在 `app/` 的 Provider 层。
 - 提交前必须通过：`npm run typecheck && npm run lint && npm run test && npm run test:e2e`，涉及构建行为时补跑 `npm run build` / `npm run test:e2e:demo`。

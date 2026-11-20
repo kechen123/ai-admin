@@ -24,7 +24,6 @@ export function InputsSection() {
             showClear
             value={name}
             onChange={setName}
-            style={{ width: 220 }}
           />
         </div>
         <div className="ds-field">
@@ -38,7 +37,6 @@ export function InputsSection() {
             showClear
             value={keyword}
             onChange={setKeyword}
-            style={{ width: 220 }}
           />
         </div>
         <div className="ds-field">
@@ -56,12 +54,19 @@ export function InputsSection() {
               { value: 'inactive', label: '停用' },
               { value: 'pending', label: '待审核' },
             ]}
-            style={{ width: 220 }}
           />
+        </div>
+        <div className="ds-field">
+          <label className="ds-field__label" htmlFor="ds-disabled-name">禁用输入</label>
+          <Input id="ds-disabled-name" value="由系统填入" disabled />
+        </div>
+        <div className="ds-field">
+          <span className="ds-field__label" id="ds-disabled-status-label">禁用选择</span>
+          <Select aria-labelledby="ds-disabled-status-label" placeholder="当前不可更改" disabled />
         </div>
       </div>
       <p className="ds-note">
-        输入框与选择器统一使用默认尺寸（32px），带清除按钮；占位文案说明期望输入的内容。
+        输入和选择统一使用 32px 默认高度。必填或格式错误在表单中查看。
       </p>
     </section>
   )

@@ -4,6 +4,7 @@
  * 用法：
  *   node scripts/capture-screenshots.mjs          # 完整截图（需 MSW 可用：dev 或 demo 构建）
  *   node scripts/capture-screenshots.mjs minimal   # 仅首页与设计系统页（普通构建用）
+ *   node scripts/capture-screenshots.mjs ui-polish # 三档桌面验证及四张新版截图
  *
  * 环境变量：
  *   BASE_URL  目标地址，默认 http://localhost:5173
@@ -11,10 +12,11 @@
  */
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
-import { chromium } from '@playwright/test'
+import { chromium, expect } from '@playwright/test'
 
 const baseURL = process.env.BASE_URL ?? 'http://localhost:5173'
-const outDir = path.resolve(process.env.OUT_DIR ?? 'screenshots')
+const uiPolish = process.argv[2] === 'ui-polish'
+const outDir = path.resolve(process.env.OUT_DIR ?? (uiPolish ? 'screenshots/ui-polish' : 'screenshots'))
 const minimal = process.argv[2] === 'minimal'
 
 await mkdir(outDir, { recursive: true })
@@ -43,6 +45,59 @@ async function shoot(name, { fullPage = true, description, tall = false, settle 
   })
   if (tall) await page.setViewportSize(viewport)
   console.log(`saved ${name}  <-  ${page.url()}`)
+}
+
+if (uiPolish) {
+  const pages = [
+    { path: '/', title: '后台工作台', file: 'home.png' },
+    { path: '/design-system', title: '设计系统', file: 'design-system.png' },
+    { path: '/users', title: '用户管理', file: 'users-list.png' },
+  ]
+  try {
+    for (const width of [1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 })
+      for (const target of pages) {
+        await page.goto(baseURL + target.path)
+        await expect(page.getByRole('heading', { name: target.title, exact: true })).toBeVisible()
+        if (target.path === '/design-system') {
+          await expect(page.getByRole('grid').getByText('示例记录 001')).toBeVisible()
+        }
+        if (target.path === '/users') {
+          await expect(page.getByRole('grid').getByText('user01@example.com', { exact: true })).toBeVisible()
+        }
+        const overflow = await page.locator('.admin-content').evaluate((element) => (
+          element.scrollWidth - element.clientWidth
+        ))
+        expect(overflow, `${width}px ${target.path} 内容区横向溢出`).toBeLessThanOrEqual(1)
+        if (width === 1440) {
+          await page.screenshot({ path: path.join(outDir, target.file), animations: 'disabled' })
+        }
+      }
+      await page.getByRole('button', { name: '收起侧栏' }).click()
+      await expect(page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '用户管理' }))
+        .toHaveAttribute('aria-current', 'page')
+      await page.getByRole('button', { name: '展开侧栏' }).click()
+      const editButton = page.getByRole('button', { name: '编辑 林知远' })
+      await editButton.click()
+      const editor = page.getByRole('dialog', { name: '编辑用户' })
+      const name = editor.getByRole('textbox', { name: '姓名*' })
+      await expect(name).toHaveValue('林知远')
+      await expect(name).toBeFocused()
+      if (width === 1440) {
+        await page.screenshot({
+          path: path.join(outDir, 'users-edit-drawer.png'),
+          animations: 'disabled',
+        })
+      }
+      await page.keyboard.press('Escape')
+      await expect(editor).toBeHidden()
+      await expect(editButton).toBeFocused()
+      console.log(`${width} × 900: 首页、设计系统、用户列表及编辑抽屉通过`)
+    }
+  } finally {
+    await browser.close()
+  }
+  process.exit(0)
 }
 
 // ---------- 桌面 1440x900 ----------

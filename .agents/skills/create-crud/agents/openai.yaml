@@ -1,0 +1,4 @@
+interface:
+  display_name: "创建 CRUD 业务模块"
+  short_description: "为 ai-admin 创建含列表、表单、Mock 和测试的 CRUD 业务模块"
+  default_prompt: "使用 $create-crud 为 ai-admin 新增一个后台 CRUD 模块。"

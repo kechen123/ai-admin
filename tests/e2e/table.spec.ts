@@ -38,7 +38,10 @@ test.describe('示例数据表格', () => {
   })
 
   test('行操作打开对应记录的详情抽屉，关闭后焦点恢复', async ({ page }) => {
+    const records = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/demo/records' && response.request().method() === 'GET')
     await page.goto('/design-system')
+    expect((await records).ok()).toBe(true)
     const grid = page.getByRole('grid')
     await expect(grid.getByText('示例记录 001')).toBeVisible()
 
@@ -97,7 +100,10 @@ test.describe('示例数据表格', () => {
     })
 
     await page.goto('/')
-    await page.getByRole('link', { name: '设计系统', exact: true }).click()
+    const startupFailure = page.waitForEvent('console', (message) =>
+      message.type() === 'error' && message.text().includes('模拟浏览器禁止注册 Service Worker'))
+    await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '设计系统' }).click()
+    await startupFailure
     await expect(page.getByText('演示数据服务启动失败。', { exact: false })).toBeVisible()
     await expect(page.getByRole('button', { name: '提交' })).toBeEnabled()
     await expect(page.getByRole('grid')).toHaveCount(0)

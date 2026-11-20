@@ -45,7 +45,7 @@ test.describe('导航与菜单高亮', () => {
         'aria-current',
         'page',
       )
-      await expect(page.locator('.admin-topbar')).toHaveText('设计系统')
+      await expect(page.locator('.admin-topbar__title')).toHaveText('设计系统')
       await expect(page).toHaveTitle('设计系统 · 后台工作台')
     })
   }

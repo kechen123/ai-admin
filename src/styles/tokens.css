@@ -13,16 +13,17 @@
   --color-primary-light-active: #c9dafb;
 
   /* 中性背景与分割线 */
-  --color-bg-page: #f5f6f7;
+  --color-bg-page: #ffffff;
   --color-bg-surface: #ffffff;
-  --color-bg-subtle: #f0f1f2;
-  --color-border: #dee0e3;
+  --color-bg-nav: #f6f7fa;
+  --color-bg-subtle: #f2f4f7;
+  --color-border: #e3e6eb;
   --color-border-strong: #c9ccd1;
 
   /* 文字 */
   --color-text-1: #1f2329;
   --color-text-2: #646a73;
-  --color-text-3: #8f959e;
+  --color-text-3: #6c7480;
   --color-text-inverse: #ffffff;
 
   /* 排版：中文系统字体，14px 正文 */
@@ -31,7 +32,7 @@
   --font-size-sm: 12px;
   --font-size-body: 14px;
   --font-size-lg: 16px;
-  --font-size-title: 22px; /* 页标题 20–24px */
+  --font-size-title: 26px;
   --line-height-base: 1.5715;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
@@ -44,6 +45,7 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
 
   /* 圆角：默认 6px */
   --radius-sm: 4px;
@@ -51,11 +53,13 @@
   --radius-lg: 8px;
 
   /* 布局尺寸 */
-  --sidebar-width: 216px;
+  --sidebar-width: 200px;
   --sidebar-width-collapsed: 56px;
-  --topbar-height: 52px;
-  --content-margin: 24px;
+  --topbar-height: 50px;
+  --content-margin: clamp(20px, 2.2vw, 40px);
   --control-height: 32px;
+  --nav-item-height: 36px;
+  --page-max-width: 1520px;
 
   /* 阴影：主要用于浮层 */
   --shadow-overlay: 0 4px 16px rgba(31, 35, 41, 0.12);

@@ -1,6 +1,9 @@
 import { delay, http, HttpResponse } from 'msw'
 import type { DemoScenario } from './demoData'
 import { demoRecords, demoRecordsUrl } from './demoData'
+import { userHandlers } from './userHandlers'
+import { productHandlers } from './productHandlers'
+import { categoryHandlers } from './categoryHandlers'
 
 export const handlers = [
   http.get(demoRecordsUrl, async ({ request }) => {
@@ -17,4 +20,7 @@ export const handlers = [
     }
     return HttpResponse.json({ records: demoRecords })
   }),
+  ...userHandlers,
+  ...productHandlers,
+  ...categoryHandlers,
 ]

@@ -1,13 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiRequest } from '../../app/apiClient'
 import type { DemoRecord, DemoScenario } from '../../mocks/demoData'
 import { demoRecordsUrl } from '../../mocks/demoData'
 
 async function fetchDemoRecords(scenario: DemoScenario): Promise<DemoRecord[]> {
-  const response = await fetch(`${demoRecordsUrl}?scenario=${scenario}`)
-  if (!response.ok) {
-    throw new Error(`示例请求失败（HTTP ${response.status}）`)
-  }
-  const data = (await response.json()) as { records: DemoRecord[] }
+  const data = await apiRequest<{ records: DemoRecord[] }>(`${demoRecordsUrl}?scenario=${scenario}`)
   return data.records
 }
 

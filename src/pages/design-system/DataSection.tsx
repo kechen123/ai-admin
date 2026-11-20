@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Banner, Button, Empty, Input, Select, Table, Tag } from '@douyinfe/semi-ui-19'
 import type { ColumnProps } from '@douyinfe/semi-ui-19/lib/es/table'
 import type { DemoRecord, DemoRecordStatus, DemoScenario } from '../../mocks/demoData'
 import { demoScenarioLabels, demoStatusLabels } from '../../mocks/demoData'
-import { isDemoDataEnabled, startDemoMocking } from '../../mocks'
+import { isDemoDataEnabled } from '../../mocks'
+import { useDemoMocking } from '../../mocks/useDemoMocking'
 import { DemoDrawer } from './DemoDrawer'
 import { filterRecords } from './filterRecords'
 import { useDemoRecords } from './useDemoRecords'
@@ -133,6 +134,7 @@ function DemoTable() {
 
       <div className="ds-table-wrap" aria-busy={isFetching}>
         <Table<DemoRecord>
+          size="small"
           columns={columns}
           dataSource={filteredRecords}
           rowKey="id"
@@ -174,19 +176,7 @@ function DemoTable() {
 }
 
 function DemoData() {
-  const [ready, setReady] = useState<boolean>()
-
-  useEffect(() => {
-    let active = true
-    void startDemoMocking().then((started) => {
-      if (active) {
-        setReady(started)
-      }
-    })
-    return () => {
-      active = false
-    }
-  }, [])
+  const ready = useDemoMocking()
 
   if (ready === undefined) {
     return (
