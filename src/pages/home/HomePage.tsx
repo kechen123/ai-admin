@@ -1,4 +1,4 @@
-import { ArrowUpRight, Palette, Users } from 'lucide-react'
+import { ChevronRight, Palette, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../app/authContext'
 import './home.css'
@@ -22,7 +22,7 @@ export function HomePage() {
               <strong>用户管理</strong>
               <span className="home-link__description">查找用户，新增或编辑用户资料。</span>
             </span>
-            <ArrowUpRight className="home-link__arrow" size={16} aria-hidden="true" />
+            <ChevronRight className="home-link__arrow" size={16} aria-hidden="true" />
           </Link>
         ) : null}
         {can('design-system:view') ? (
@@ -32,7 +32,7 @@ export function HomePage() {
               <strong>设计系统</strong>
               <span className="home-link__description">查看控件、表单、表格和浮层的交互状态。</span>
             </span>
-            <ArrowUpRight className="home-link__arrow" size={16} aria-hidden="true" />
+            <ChevronRight className="home-link__arrow" size={16} aria-hidden="true" />
           </Link>
         ) : null}
       </nav>

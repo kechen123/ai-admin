@@ -1,6 +1,6 @@
 # 业务模块开发规范（CRUD）
 
-本规范基于 Phase 3 的实际实现整理：以**用户管理**为标准可运行示例，商品管理、分类管理为扩展示例。接入新业务模块时按本文执行；命名、目录与文件职责均以本文和现有代码为准。共享 CRUD 能力位于 `src/pages/directory`，业务差异留在 `src/pages/<业务>/` 与 `src/mocks/`。
+以**用户管理**为标准的演示 CRUD 示例，商品、分类和操作日志展示批量操作、树形和只读流程。目录与文件按实际需求选用，共享列表与交互在 `src/pages/directory`，业务字段与校验留在所属模块。真实 API 按[后端接入指南](../.agents/skills/ai-admin/references/backend-integration.md)实现，复用本文适用的组件和测试方式。
 
 ## 目录与文件职责
 
@@ -29,9 +29,9 @@ tests/e2e/<business>.spec.ts   Playwright E2E（按业务一个文件）
 
 1. **数据类型**（`usersApi.ts`）：`UserFields` 描述写入字段（表单提交体），`ManagedUser extends UserFields` 追加 `id: string`、`updatedAt: string`（ISO 时间）。列表响应为 `ListResult<ManagedUser>`（`src/app/demoList.ts`：`{ rows, total, page }`）。
 2. **输入与响应**：表单值先在 `UserEditor.tsx` 的 `normalize` 中归一化（trim、大小写、字符串转数字），再作为 `UserFields` 提交。服务端错误为 `{ message, field? }`（`src/app/apiClient.ts` 的 `ApiError`）。
-3. **API 调用**（`usersApi.ts`）：`fetchUsers(query, signal)` 用 `apiRequest` + `listSearchParams` 发起带查询条件的 GET；`saveUser` 用 `sendJson` 区分 POST/PATCH；`deleteUser` 用 `apiRequest` DELETE；`resetUsers` 为演示还原接口。新增模块照此提供 CRUD 四类函数。
+3. **API 调用**（`usersApi.ts`）：`fetchUsers(query, signal)` 用 `apiRequest` + `listSearchParams` 发起带查询条件的 GET；`saveUser` 用 `sendJson` 区分 POST/PATCH；`deleteUser` 用 `apiRequest` DELETE；`resetUsers` 为演示还原接口。按本次业务提供所需操作。
 4. **Mock 校验与存储**（`userHandlers.ts`）：`createDemoStore('users', seed)` 提供 `read/write/reset/remove/mutate`（`src/mocks/demoStore.ts`）；写入函数（如 `writeUser`）在 `store.mutate` 内基于**最新存储**做权威校验（必填、格式、唯一性），返回 `mockError(message, status, field)` 供抽屉按 `field` 回填。列表用共享 `demoList`（过滤 → 排序 → 分页），业务条件由 `matches` 回调自行读取 `URLSearchParams`。
-5. **路由**（`src/app/routes.tsx`）：在 `appRoutes` 追加 `{ path, title, icon, element }`；侧栏菜单、顶栏标题、`document.title` 自动消费，无需另改。
+5. **路由与菜单**（`src/app/routes.tsx`、`src/mocks/menuSeed.ts`）：在 `appRoutes` 登记稳定 `id`、路径、标题、图标、页面和所需访问权限。默认演示菜单节点以 `routeId` 对应页面 `id`，分组使用 `parentId`。
 6. **列表与表单组合**（`UsersPage.tsx`）：`useDirectoryList` 管查询与 URL；`DirectoryHeader` / `DirectoryFilterBar` / `DirectoryTable` / `DirectoryEmpty` / `RowActions` / `DirectoryStatus` / `DirectoryDate` 搭出列表骨架；表格列（`ColumnProps`）留在业务页。`UserEditor` 经 `DirectoryEditor`（抽屉）承载字段。
 7. **保存与删除**：`useDirectoryEditor`（保存：防重复提交、成功 Toast、失败反馈、放弃修改确认）与 `useDirectoryConfirmation`（删除等二次确认：确认中禁用、失败 Banner、关闭后焦点回退）。删除/恢复后的 `run` 回调内 `await refresh()`。
 8. **缓存刷新**：`refresh()` = `invalidateQueries({ queryKey: [<key>] })`（`useDirectoryList.ts`）。分类等多查询模块用同一前缀、不同查询键（列表 `['demo-categories', query]`，树 `['demo-categories', 'tree', scenario]`），一次 `refresh` 全部生效。
@@ -41,6 +41,7 @@ tests/e2e/<business>.spec.ts   Playwright E2E（按业务一个文件）
 
 - **商品：业务筛选下拉与批量操作**（`src/pages/products/`）。`productCategorySelect: DirectorySelectFilter<'category'>`（`productsApi.ts`）把「商品分类」下拉的字段名、标签、选项、默认值传给共享 `DirectoryFilterBar`；`productConditions: DirectoryConditions<{ category: string }>` 声明 URL 条件解析。批量上下架由 `ProductsPage` 的 `toolbar` 插槽 + `rowSelection` 控制，批量接口 `updateProductStatuses` 与并发局部更新校验在 `productHandlers.ts` 的 `batchStatus`。
 - **分类：树与列表联动**（`src/pages/categories/`）。`CategoryTree.tsx`（可访问树面板：展开补齐、Tab 入口与焦点回退）与列表（`useDirectoryList` + `categoryConditions`）通过 `nodeId` URL 参数联动；层级纯逻辑（构树、后代收集、上级校验、稳定排序、祖先链与 Tab 入口推导 `resolveTabEntry`）在 `categoryHierarchy.ts`，Handler 与前端共用。上级选项排除自身及全部后代（`CategoryEditor` 用 `collectSubtreeIds`），Handler 侧 `checkParent` 拒绝自身、后代与不存在的父级，删除前校验子分类（`categoryHandlers.ts`）。
+- **操作日志：只读列表和详情**（`src/pages/system/logs/LogsPage.tsx`）。复用列表查询、URL 条件、空态和重试，行尾只提供打开详情抽屉。抽屉从当前行展示摘要，业务另有详情端点时由该模块查询。
 
 ### 分类树筛选约定（Phase 3）
 
@@ -120,11 +121,11 @@ npm run test:e2e:demo  # 演示构建 + 预览（4173）上的完整 E2E
 
 - 提交前必须通过 `npm run typecheck && npm run lint && npm run test && npm run test:e2e`；改动 Mock/构建行为时补跑 `npm run build` / `npm run test:e2e:demo`。
 
-## 新模块接入清单
+## 演示 CRUD 模块接入清单
 
 1. `src/pages/<业务>/` 建 Page、Editor、Api（+按需纯逻辑与样式）。
 2. `src/mocks/<business>Handlers.ts` + 种子，`createDemoStore` 独立命名空间，`handlers.ts` 注册。
-3. `routes.tsx` 追加 `appRoutes` 一项。
+3. `routes.tsx` 追加 `appRoutes` 一项。默认侧栏在 `src/mocks/menuSeed.ts` 登记 `routeId` 和所属分组。按需登记 `src/app/permissions.ts` 和演示角色授权。
 4. 业务条件用 `DirectoryConditions` / `DirectorySelectFilter` 声明，不改共享层。
 5. Vitest 覆盖纯逻辑；`tests/e2e/<business>.spec.ts` 覆盖主流程与校验。
 6. 跑全量验证命令并核对截图。

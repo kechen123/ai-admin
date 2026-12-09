@@ -202,7 +202,7 @@ function DemoData() {
 
 export function DataSection() {
   return (
-    <section className="ds-section" aria-labelledby="ds-data-title">
+    <section className="ds-section ds-section--wide" aria-labelledby="ds-data-title">
       <h2 className="ds-section__title" id="ds-data-title">
         数据展示
       </h2>

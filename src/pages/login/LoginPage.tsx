@@ -15,7 +15,7 @@ interface LoginValues {
 
 /** 独立登录页：Semi 表单 + 演示账号快捷入口，演示构建校验会话，普通构建说明启用方式 */
 export function LoginPage() {
-  const { status, note, login } = useAuth()
+  const { status, note, login, retryRestore } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const target = sanitizeRedirect(params.get('redirect'))
@@ -51,12 +51,17 @@ export function LoginPage() {
     )
   }
 
-  if (status === 'starting') {
+  if (status === 'starting' || status === 'restore-failed') {
     return (
       <div className="login-page">
         <section className="login-card" aria-label="登录">
           <h1 className="login-card__title">登录后台工作台</h1>
-          <p role="status" className="auth-screen__state">正在初始化演示数据服务…</p>
+          <p role="status" className="auth-screen__state">
+            {status === 'restore-failed' ? '会话恢复失败，可能是网络波动。' : '正在初始化演示数据服务…'}
+          </p>
+          {status === 'restore-failed' ? (
+            <Button type="primary" theme="solid" onClick={retryRestore}>重试</Button>
+          ) : null}
         </section>
       </div>
     )

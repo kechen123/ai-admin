@@ -15,9 +15,8 @@ import { RolesPage } from '../pages/system/roles/RolesPage'
 import { UsersPage } from '../pages/users/UsersPage'
 
 /**
- * 路由与菜单的唯一静态页面注册表：
- * 侧栏菜单、顶栏页面标题、document.title 都从这里取值，保证高亮与标题一致。
- * 添加新页面时在此追加一项即可。
+ * 页面注册表定义路径、默认标题和访问权限。
+ * 演示页面要出现在默认侧栏，还需在 menuSeed 登记对应 routeId。
  * 菜单管理与侧栏读取同一份持久化菜单树；隐藏菜单只影响导航，
  * 已有路由继续按这里的页面访问权限判断（菜单元数据不得扩张页面访问权）。
  */

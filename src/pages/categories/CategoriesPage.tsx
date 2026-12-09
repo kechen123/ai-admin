@@ -109,7 +109,9 @@ function CategoryDirectory() {
 
   return (
     <>
-      <div className="categories-layout">
+      <DirectoryHeader entity="分类" addRef={addRef}
+        onAdd={can('categories:create') ? editor.open : undefined} />
+      <div className="directory-split">
         <section className="cat-tree-panel" aria-label="分类树面板">
           <h2 className="cat-tree-panel__title">分类树</h2>
           {tree.isLoading ? <p role="status" className="cat-tree-panel__state">正在加载分类树…</p>
@@ -124,8 +126,6 @@ function CategoryDirectory() {
             )}
         </section>
         <div className="categories-main">
-          <DirectoryHeader entity="分类" addRef={addRef}
-            onAdd={can('categories:create') ? editor.open : undefined} />
           <DirectoryFilterBar entity="分类" keywordLabel="分类名称或编码" applied={query}
             statuses={categoryStatusLabels} onApply={(filters) => update({ ...filters, page: 1 })} />
           <DirectoryTable entity="分类" totalLabel="个分类" total={list.isError ? 0 : (list.data?.total ?? 0)}

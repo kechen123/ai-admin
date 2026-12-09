@@ -6,15 +6,14 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-8) var(--space-4);
-  background: var(--color-bg-nav);
+  background: var(--color-bg-page);
 }
 
 .login-card {
   width: min(440px, 100%);
   padding: var(--space-8);
   background: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-panel);
   box-shadow: var(--shadow-overlay);
 }
 
@@ -56,10 +55,8 @@
 
 .login-demo {
   margin-top: var(--space-6);
-  padding: var(--space-4);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-bg-subtle);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .login-demo__title {
@@ -88,11 +85,12 @@
   font-size: var(--font-size-body);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: background-color var(--motion-feedback) ease, border-color var(--motion-feedback) ease;
 }
 
 .login-demo__item:hover {
-  border-color: var(--color-primary);
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-hover);
 }
 
 .login-demo__label {

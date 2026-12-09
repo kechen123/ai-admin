@@ -518,8 +518,8 @@ test('删除选中的叶节点后可经 Tab 重新进入树并用方向键操作
   await expect(list.getByText('共 32 个分类')).toBeVisible()
   await expect(page).not.toHaveURL(/nodeId=/)
 
-  // Tab 从树前的可聚焦元素（顶栏退出按钮）进入树，落点为可见 Tab 入口（全部分类），再用方向键操作
-  await page.getByRole('button', { name: '退出' }).focus()
+  // Tab 从标题栏的新增操作进入下方分类树，再用方向键操作
+  await page.getByRole('button', { name: '新增分类' }).focus()
   await page.keyboard.press('Tab')
   await expect(tree.getByRole('treeitem', { name: '全部分类' })).toBeFocused()
   await page.keyboard.press('ArrowDown')

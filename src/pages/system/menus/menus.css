@@ -3,3 +3,60 @@
 .menus-table__grid {
   min-width: 1080px;
 }
+
+.menus-table__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.menus-table__name--group {
+  font-weight: var(--font-weight-semibold);
+}
+
+.menus-table__toggle,
+.menus-table__toggle-space {
+  flex: 0 0 var(--space-6);
+  height: var(--space-6);
+}
+
+.menus-table__toggle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.menus-table__toggle:not(:disabled):hover {
+  background: var(--color-primary-light);
+}
+
+.menus-table__toggle:disabled {
+  cursor: default;
+  color: var(--color-text-3);
+}
+
+.menus-table__toggle svg {
+  transition: transform var(--motion-feedback) var(--motion-ease-out);
+}
+
+.menus-table__toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.menus-table__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-3);
+}
+
+.menus-table__label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

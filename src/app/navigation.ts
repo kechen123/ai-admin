@@ -82,16 +82,21 @@ export function resolveNavTitle(
   return menu?.name ?? matched.title
 }
 
-/** 普通构建 / Mock 启动失败 / 菜单数据不可用时的静态注册表回退（v1 平铺） */
-export function registryNavFallback(registry: readonly AppRoute[]): NavDisplayNode[] {
-  return registry.map((route) => ({
-    id: route.id,
-    type: 'page' as const,
-    name: route.title,
-    icon: route.icon,
-    path: route.path,
-    children: [],
-  }))
+/** 普通构建 / Mock 启动失败 / 菜单数据不可用时的静态注册表回退（v1 平铺，同样受权限筛选） */
+export function registryNavFallback(
+  registry: readonly AppRoute[],
+  can: (permission?: Permission) => boolean,
+): NavDisplayNode[] {
+  return registry
+    .filter((route) => can(route.permission))
+    .map((route) => ({
+      id: route.id,
+      type: 'page' as const,
+      name: route.title,
+      icon: route.icon,
+      path: route.path,
+      children: [],
+    }))
 }
 
 export function registryNavTitle(registry: readonly AppRoute[], pathname: string): string {
@@ -113,12 +118,14 @@ export function useNavModel() {
     retry: false,
   })
   const rows = menus.data?.menus
-  const usable = !plain && Boolean(rows) && !menus.isError
+  // 菜单查询失败时保留已有可用菜单（继续按当前权限收口）；无可用结果才回退
+  const usable = !plain && Boolean(rows)
 
   const tree = useMemo(() => {
     if (usable) return resolveNavTree(rows ?? [], appRoutes, can)
-    // 菜单数据加载中不闪现未过滤入口；普通构建 / 启动失败 / 数据不可用时回退注册表
-    return plain || menus.isError ? registryNavFallback(appRoutes) : []
+    // 菜单数据加载中不闪现未过滤入口；普通构建 / 启动失败 / 无可用结果时
+    // 使用同样受权限筛选的注册表回退
+    return plain || menus.isError ? registryNavFallback(appRoutes, can) : []
   }, [usable, plain, rows, menus.isError, can])
   const titleFor = useCallback(
     (pathname: string) => (usable

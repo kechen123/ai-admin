@@ -4,26 +4,43 @@
  */
 :root {
   /* 品牌主色（蓝色）与主色衍生 */
-  --color-primary: #245bd8;
-  --color-primary-hover: #1e4dbf;
-  --color-primary-active: #1a43a6;
-  --color-primary-disabled: #a6bff0;
-  --color-primary-light: #eaf1fe;
-  --color-primary-light-hover: #dce8fd;
-  --color-primary-light-active: #c9dafb;
+  --color-primary: #2654c7;
+  --color-primary-hover: #2046aa;
+  --color-primary-active: #1b3989;
+  --color-primary-disabled: #9cb2e5;
+  --color-primary-light: #dce9ff;
+  --color-primary-light-hover: #ccdeff;
+  --color-primary-light-active: #bfd4ff;
+  --color-focus: #3162d2;
+
+  /* 状态与提示色 */
+  --color-danger: #b53b49;
+  --color-danger-hover: #9e2f3e;
+  --color-danger-active: #842736;
+  --color-danger-bg: #ffe8e9;
+  --color-danger-bg-hover: #ffdbdf;
+  --color-danger-bg-active: #f8cbd2;
+  --color-warning: #7f4e00;
+  --color-warning-bg: #fff0ce;
+  --color-success: #1e6846;
+  --color-success-bg: #dff4e8;
+  --color-info: #176276;
+  --color-info-bg: #e0f3f8;
 
   /* 中性背景与分割线 */
   --color-bg-page: #ffffff;
   --color-bg-surface: #ffffff;
-  --color-bg-nav: #f6f7fa;
-  --color-bg-subtle: #f2f4f7;
-  --color-border: #e3e6eb;
-  --color-border-strong: #c9ccd1;
+  --color-bg-nav: #f3f7ff;
+  --color-bg-subtle: #ecf3ff;
+  --color-bg-hover: #f3f8ff;
+  --color-bg-neutral: #e9eef6;
+  --color-border: #cfdcf0;
+  --color-border-strong: #8094b4;
 
   /* 文字 */
-  --color-text-1: #1f2329;
-  --color-text-2: #646a73;
-  --color-text-3: #6c7480;
+  --color-text-1: #142038;
+  --color-text-2: #354760;
+  --color-text-3: #50647e;
   --color-text-inverse: #ffffff;
 
   /* 排版：中文系统字体，14px 正文 */
@@ -51,16 +68,24 @@
   --radius-sm: 4px;
   --radius: 6px;
   --radius-lg: 8px;
+  --radius-panel: 12px;
+
+  /* 交互反馈 */
+  --motion-feedback: 120ms;
+  --motion-disclosure: 180ms;
+  --motion-ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
 
   /* 布局尺寸 */
   --sidebar-width: 200px;
   --sidebar-width-collapsed: 56px;
   --topbar-height: 50px;
-  --content-margin: clamp(20px, 2.2vw, 40px);
+  --content-margin: clamp(var(--space-3), 2.2vw, var(--space-10));
   --control-height: 32px;
   --nav-item-height: 36px;
   --page-max-width: 1520px;
 
   /* 阴影：主要用于浮层 */
-  --shadow-overlay: 0 4px 16px rgba(31, 35, 41, 0.12);
+  --color-shadow: rgb(29 41 57 / 12%);
+  --color-overlay: rgb(29 41 57 / 34%);
+  --shadow-overlay: 0 8px 24px var(--color-shadow);
 }

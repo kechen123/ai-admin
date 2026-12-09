@@ -11,7 +11,7 @@ export const roleSeed: ManagedRole[] = [
       'users:view', 'users:create', 'users:update', 'users:delete', 'users:assign', 'users:reset',
       'products:view', 'products:create', 'products:update', 'products:delete', 'products:reset',
       'categories:view', 'categories:create', 'categories:update', 'categories:delete',
-      'roles:view', 'roles:create', 'roles:update', 'roles:delete',
+      'roles:view', 'roles:create', 'roles:update', 'roles:delete', 'roles:grant',
       'departments:view', 'departments:create', 'departments:update', 'departments:delete',
       'menus:view', 'menus:create', 'menus:update', 'menus:delete',
       'dictionaries:view', 'dictionaries:create', 'dictionaries:update', 'dictionaries:delete', 'dictionaries:consume',

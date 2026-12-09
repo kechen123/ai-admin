@@ -1,9 +1,11 @@
 import { http, HttpResponse } from 'msw'
-import { checkParent } from '../app/hierarchy'
+import { readListQuery } from '../app/demoList'
+import type { ListQuery, ListResult } from '../app/demoList'
+import { buildTree, checkParent } from '../app/hierarchy'
 import { isPermission } from '../app/permissions'
 import { appRoutes } from '../app/routes'
 import { isMenuIcon, menusUrl } from '../pages/system/menus/menusApi'
-import type { ManagedMenu, MenuFields, MenuNodeType, MenuRow } from '../pages/system/menus/menusApi'
+import type { ManagedMenu, MenuFields, MenuNodeType, MenuRow, MenuTreeRow } from '../pages/system/menus/menusApi'
 import { requirePermission } from './authGuard'
 import { demoList, mockError, withDemoDelay } from './demoStore'
 import { menusStore } from './menuStore'
@@ -21,6 +23,21 @@ function registeredRouteIds() {
 function toRow(menu: ManagedMenu): MenuRow {
   const parentName = menusStore.read().find((entry) => entry.id === menu.parentId)?.name ?? null
   return { ...menu, parentName }
+}
+
+function matchesMenu(menu: ManagedMenu, query: ListQuery): boolean {
+  const keyword = query.keyword.toLowerCase()
+  const state = menu.visible ? 'show' : 'hidden'
+  return (query.status === 'all' || state === query.status) &&
+    (menu.name.toLowerCase().includes(keyword) || (menu.routeId ?? '').toLowerCase().includes(keyword))
+}
+
+/** 保留命中的节点及其祖先，筛选后仍可定位到实际分组。 */
+function filterMenuTree(nodes: MenuTreeRow[], query: ListQuery): MenuTreeRow[] {
+  return nodes.flatMap((node) => {
+    const children = filterMenuTree(node.children, query)
+    return children.length || matchesMenu(node, query) ? [{ ...node, children }] : []
+  })
 }
 
 /**
@@ -109,15 +126,24 @@ export const menuHandlers = [
   http.get(`${menusUrl}/rows`, ({ request }) => withDemoDelay(() => {
     const denied = requirePermission(request, 'menus:view')
     if (!denied.ok) return denied.response
-    return demoList(request, menusStore.read().map(toRow), (menu, query) => {
-      const keyword = query.keyword.toLowerCase()
-      const state = menu.visible ? 'show' : 'hidden'
-      return (query.status === 'all' || state === query.status) &&
-        (menu.name.toLowerCase().includes(keyword) || (menu.routeId ?? '').toLowerCase().includes(keyword))
-    }, {
+    return demoList(request, menusStore.read().map(toRow), matchesMenu, {
       name: (menu) => menu.name, type: (menu) => menu.type,
       sortOrder: (menu) => menu.sortOrder, visible: (menu) => (menu.visible ? '显示' : '隐藏'),
     })
+  })),
+  // 树表按一级分支分页，避免同一分组的子菜单被拆到其他页。
+  http.get(`${menusUrl}/tree`, ({ request }) => withDemoDelay(() => {
+    const denied = requirePermission(request, 'menus:view')
+    if (!denied.ok) return denied.response
+    const query = readListQuery(new URL(request.url).searchParams)
+    if (query.scenario === 'error') return mockError('演示列表请求失败。', 503)
+
+    const tree = query.scenario === 'empty' ? [] : buildTree(menusStore.read())
+    const matching = query.keyword || query.status !== 'all' ? filterMenuTree(tree, query) : tree
+    const total = matching.length
+    const page = Math.min(query.page, Math.max(1, Math.ceil(total / query.pageSize)))
+    const start = (page - 1) * query.pageSize
+    return HttpResponse.json<ListResult<MenuTreeRow>>({ rows: matching.slice(start, start + query.pageSize), total, page })
   })),
   http.post(menusUrl, ({ request }) => menusStore.mutate(() => guardedWrite(
     request, { module: '菜单', action: 'create', permission: 'menus:create' },

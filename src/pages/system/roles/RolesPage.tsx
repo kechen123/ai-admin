@@ -86,14 +86,16 @@ function RoleDirectory() {
         <RowActions name={role.name} disabled={list.isPlaceholderData}
           extra={(
             <>
-              <Button theme="borderless" aria-label={`配置权限 ${role.name}`} disabled={list.isPlaceholderData}
-                onClick={(event) => permissionEditor.open(event.currentTarget, role)}>配置权限</Button>
+              {can('roles:grant') ? (
+                <Button theme="borderless" aria-label={`配置权限 ${role.name}`} disabled={list.isPlaceholderData}
+                  onClick={(event) => permissionEditor.open(event.currentTarget, role)}>配置权限</Button>
+              ) : null}
               <Button theme="borderless" aria-label={`查看成员 ${role.name}`} disabled={list.isPlaceholderData}
                 onClick={(event) => {
                   membersOpener.current = event.currentTarget
                   setMembers({ role, shown: true })
                 }}>成员</Button>
-              {isLockedRole(role.id) ? null : (
+              {isLockedRole(role.id) || !can('roles:update') ? null : (
                 <Button theme="borderless" type={role.status === 'active' ? 'danger' : 'tertiary'}
                   aria-label={`${role.status === 'active' ? '停用' : '启用'} ${role.name}`}
                   disabled={list.isPlaceholderData}

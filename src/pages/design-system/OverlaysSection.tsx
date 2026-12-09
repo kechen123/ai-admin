@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { MouseEvent, RefObject } from 'react'
-import { Button, Modal, Toast } from '@douyinfe/semi-ui-19'
+import { Button, Dropdown, Modal, Popconfirm, Popover, Toast, Tooltip } from '@douyinfe/semi-ui-19'
+import { ChevronDown } from 'lucide-react'
 import { DemoDrawer } from './DemoDrawer'
 
 export function OverlaysSection() {
@@ -35,6 +36,26 @@ export function OverlaysSection() {
         >
           打开抽屉
         </Button>
+        <Dropdown trigger="click" position="bottomLeft" render={(
+          <Dropdown.Menu>
+            <Dropdown.Item onClick={() => Toast.info('已查看详情（演示）')}>查看详情</Dropdown.Item>
+            <Dropdown.Item onClick={() => Toast.info('示例记录编号：DEMO-001')}>查看记录编号</Dropdown.Item>
+          </Dropdown.Menu>
+        )}>
+          <Button icon={<ChevronDown size={14} aria-hidden="true" />} iconPosition="right">更多操作</Button>
+        </Dropdown>
+        <Popconfirm title="移除这条示例记录？" okText="移除" cancelText="取消" okType="danger"
+          onConfirm={() => { Toast.success('已移除示例记录（演示）') }}>
+          <Button type="danger" theme="borderless">气泡确认</Button>
+        </Popconfirm>
+        <Popover trigger="click" position="bottom" content={(
+          <p className="ds-popover-copy">业务列表的筛选条件会保留在页面地址中，刷新后可恢复。</p>
+        )}>
+          <Button>查看筛选说明</Button>
+        </Popover>
+        <Tooltip content="刷新当前组件示例">
+          <Button onClick={() => Toast.success('已刷新（演示）')}>刷新示例</Button>
+        </Tooltip>
       </div>
       <p className="ds-note">
         需要确认后才继续的短流程用弹窗；查看或编辑单条记录的详情用抽屉。关闭后焦点回到触发按钮。

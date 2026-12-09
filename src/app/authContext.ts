@@ -3,7 +3,7 @@ import { hasPermission } from './permissions'
 import type { Permission } from './permissions'
 import type { SessionRestoreReason, SessionUser } from './session'
 
-export type AuthStatus = 'starting' | 'mock-failed' | 'plain' | 'anonymous' | 'authenticated'
+export type AuthStatus = 'starting' | 'restore-failed' | 'mock-failed' | 'plain' | 'anonymous' | 'authenticated'
 
 export interface AuthValue {
   status: AuthStatus
@@ -13,6 +13,8 @@ export interface AuthValue {
   note: SessionRestoreReason | null
   login: (account: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  /** 初始化恢复失败后手动重试（结束加载、恢复会话） */
+  retryRestore: () => void
   /** 操作判断：普通构建与 Mock 启动失败时保持 v1 可用；其余基于 Mock 返回的有效权限 */
   can: (permission?: Permission) => boolean
 }

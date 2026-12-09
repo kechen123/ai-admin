@@ -3,6 +3,7 @@ import { LocaleProvider } from '@douyinfe/semi-ui-19'
 import zhCN from '@douyinfe/semi-ui-19/lib/es/locale/source/zh_CN'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Button } from '@douyinfe/semi-ui-19'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { ForbiddenPage } from '../pages/ForbiddenPage'
 import { LoginPage } from '../pages/login/LoginPage'
@@ -15,11 +16,17 @@ import type { AppRoute } from './routes'
 
 const queryClient = new QueryClient()
 
-/** 初始化反馈：演示数据服务就绪前显示可理解的状态 */
+/** 初始化反馈：演示数据服务就绪前显示可理解的状态；恢复失败时提供重试 */
 function StartupScreen() {
+  const { status, retryRestore } = useAuth()
   return (
     <div className="page auth-screen">
-      <p role="status" className="auth-screen__state">正在初始化演示数据服务…</p>
+      <p role="status" className="auth-screen__state">
+        {status === 'restore-failed' ? '会话恢复失败，可能是网络波动。' : '正在初始化演示数据服务…'}
+      </p>
+      {status === 'restore-failed' ? (
+        <Button type="primary" theme="solid" onClick={retryRestore}>重试</Button>
+      ) : null}
     </div>
   )
 }
@@ -33,7 +40,7 @@ function AppShellGuard() {
   const { status } = useAuth()
   const location = useLocation()
   if (!isDemoDataEnabled || status === 'plain' || status === 'mock-failed') return <AdminLayout />
-  if (status === 'starting') return <StartupScreen />
+  if (status === 'starting' || status === 'restore-failed') return <StartupScreen />
   if (status === 'anonymous') {
     const redirect = `${location.pathname}${location.search}${location.hash}`
     return <Navigate to={`/login?redirect=${encodeURIComponent(redirect)}`} replace />

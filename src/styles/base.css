@@ -33,8 +33,13 @@ a:hover {
 
 /* 键盘焦点样式：仅键盘聚焦时显示 */
 :focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
+}
+
+::selection {
+  background: var(--color-primary-light-active);
+  color: var(--color-primary-active);
 }
 
 .page {
@@ -49,14 +54,14 @@ a:hover {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-4);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 
 .page__title {
   margin: 0;
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.4;
+  line-height: 1.25;
   color: var(--color-text-1);
 }
 

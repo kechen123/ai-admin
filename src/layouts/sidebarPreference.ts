@@ -1,6 +1,6 @@
 /**
  * 侧栏折叠偏好（localStorage）。
- * 键名带项目命名空间；读写均容错：存储不可用或值异常时回退默认行为（展开）。
+ * 键名带项目命名空间；存储不可用或值异常时使用调用方的默认值。
  */
 
 export const SIDEBAR_PREFERENCE_KEY = 'ai-admin:sidebar-collapsed'
@@ -21,19 +21,17 @@ function getLocalStorage(): StorageLike | null {
   }
 }
 
-/** 读取侧栏折叠偏好；无记录、值非法或存储不可用时返回默认值（展开）。 */
-export function readSidebarCollapsed(storage?: StorageLike): boolean {
+/** 读取侧栏折叠偏好；已保存的选择优先于视口默认值。 */
+export function readSidebarCollapsed(storage?: StorageLike, fallback = DEFAULT_SIDEBAR_COLLAPSED): boolean {
   const store = storage ?? getLocalStorage()
-  if (!store) {
-    return DEFAULT_SIDEBAR_COLLAPSED
-  }
+  if (!store) return fallback
   try {
     const raw = store.getItem(SIDEBAR_PREFERENCE_KEY)
     if (raw === 'true') return true
     if (raw === 'false') return false
-    return DEFAULT_SIDEBAR_COLLAPSED
+    return fallback
   } catch {
-    return DEFAULT_SIDEBAR_COLLAPSED
+    return fallback
   }
 }
 

@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Banner, Button, Form, Modal, SideSheet, Table, Toast } from '@douyinfe/semi-ui-19'
 import type { FormApi } from '@douyinfe/semi-ui-19/lib/es/form'
 import type { ColumnProps } from '@douyinfe/semi-ui-19/lib/es/table'
 import { ApiError } from '../../../app/apiClient'
+import { useAuth } from '../../../app/authContext'
 import { useDirectoryConfirmation } from '../../directory/DirectoryConfirmation'
 import { DirectoryStatus, RowActions } from '../../directory/DirectoryList'
 import { textRule } from '../../directory/directoryValidation'
@@ -104,8 +105,10 @@ interface DictionaryItemsDrawerProps {
   onAfterClose: () => void
 }
 
-/** 字典项管理抽屉：列表 + 新增 / 编辑 / 启停 / 删除 */
+/** 字典项管理抽屉：列表 + 新增 / 编辑 / 启停 / 删除（按 dictionaries:create / update / delete 收口） */
 export function DictionaryItemsDrawer({ type, visible, onClose, onAfterClose }: DictionaryItemsDrawerProps) {
+  const { can } = useAuth()
+  const client = useQueryClient()
   const addRef = useRef<HTMLDivElement>(null)
   const typeId = type?.id ?? ''
   const items = useQuery({
@@ -117,6 +120,11 @@ export function DictionaryItemsDrawer({ type, visible, onClose, onAfterClose }: 
   const [editor, setEditor] = useState<{ item?: ManagedDictionaryItem; shown: boolean }>()
   const confirmation = useDirectoryConfirmation(addRef)
 
+  /** 字典项变更后同时刷新管理列表（类型列表 / 本抽屉）与消费查询 */
+  function refreshAll() {
+    return client.invalidateQueries({ queryKey: ['demo-dictionaries'] })
+  }
+
   function toggleStatus(button: HTMLElement, item: ManagedDictionaryItem) {
     const disabling = item.status === 'active'
     confirmation.ask(button, {
@@ -126,7 +134,7 @@ export function DictionaryItemsDrawer({ type, visible, onClose, onAfterClose }: 
       description: disabling ? '停用后消费查询不再返回该条目。' : '启用后消费查询会重新返回该条目。',
       run: async () => {
         await updateDictionaryItemStatus(item.id, disabling ? 'inactive' : 'active')
-        await items.refetch()
+        await refreshAll()
         return disabling ? '已停用字典项' : '已启用字典项'
       },
     })
@@ -150,22 +158,24 @@ export function DictionaryItemsDrawer({ type, visible, onClose, onAfterClose }: 
       render: (_value, item) => (
         <RowActions name={item.name} disabled={items.isFetching}
           extra={(
-            <Button theme="borderless" type={item.status === 'active' ? 'danger' : 'tertiary'}
-              aria-label={`${item.status === 'active' ? '停用' : '启用'} ${item.name}`}
-              onClick={(event) => toggleStatus(event.currentTarget, item)}>
-              {item.status === 'active' ? '停用' : '启用'}
-            </Button>
+            can('dictionaries:update') ? (
+              <Button theme="borderless" type={item.status === 'active' ? 'danger' : 'tertiary'}
+                aria-label={`${item.status === 'active' ? '停用' : '启用'} ${item.name}`}
+                onClick={(event) => toggleStatus(event.currentTarget, item)}>
+                {item.status === 'active' ? '停用' : '启用'}
+              </Button>
+            ) : null
           )}
-          onEdit={() => setEditor({ item, shown: true })}
-          onDelete={(button) => confirmation.ask(button, {
+          onEdit={can('dictionaries:update') ? () => setEditor({ item, shown: true }) : undefined}
+          onDelete={can('dictionaries:delete') ? (button) => confirmation.ask(button, {
             title: '删除字典项', label: '删除', danger: true,
             description: `确定删除「${item.name}」吗？这会移除此条字典项。`,
             run: async () => {
               await deleteDictionaryItem(item.id)
-              await items.refetch()
+              await refreshAll()
               return '已删除字典项'
             },
-          })} />
+          }) : undefined} />
       ),
     },
   ]
@@ -177,7 +187,9 @@ export function DictionaryItemsDrawer({ type, visible, onClose, onAfterClose }: 
       afterVisibleChange={(shown) => { if (!shown) onAfterClose() }}>
       <div className="dict-items__header">
         <div ref={addRef}>
-          <Button type="primary" theme="solid" onClick={() => setEditor({ shown: true })}>新增字典项</Button>
+          {can('dictionaries:create') ? (
+            <Button type="primary" theme="solid" onClick={() => setEditor({ shown: true })}>新增字典项</Button>
+          ) : null}
         </div>
       </div>
       {items.isError
@@ -189,7 +201,7 @@ export function DictionaryItemsDrawer({ type, visible, onClose, onAfterClose }: 
         )}
       <ItemFormModal typeId={typeId} item={editor?.item} open={editor?.shown ?? false}
         onClose={() => setEditor((current) => current && { ...current, shown: false })}
-        onSaved={() => void items.refetch()} />
+        onSaved={() => void refreshAll()} />
       {confirmation.dialog}
     </SideSheet>
   )

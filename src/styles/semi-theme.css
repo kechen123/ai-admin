@@ -3,7 +3,7 @@
  * Semi 组件样式引用 --semi-color-* 变量；这里把它们映射到项目变量。
  * 挂载在 body 上，保证下拉菜单、弹窗、抽屉等挂到 body 的浮层同样生效。
  */
-body {
+html body {
   /* 主色 */
   --semi-color-primary: var(--color-primary);
   --semi-color-primary-hover: var(--color-primary-hover);
@@ -12,6 +12,20 @@ body {
   --semi-color-primary-light-default: var(--color-primary-light);
   --semi-color-primary-light-hover: var(--color-primary-light-hover);
   --semi-color-primary-light-active: var(--color-primary-light-active);
+
+  /* 危险操作与错误状态 */
+  --semi-color-danger: var(--color-danger);
+  --semi-color-danger-hover: var(--color-danger-hover);
+  --semi-color-danger-active: var(--color-danger-active);
+  --semi-color-danger-light-default: var(--color-danger-bg);
+  --semi-color-danger-light-hover: var(--color-danger-bg-hover);
+  --semi-color-danger-light-active: var(--color-danger-bg-active);
+  --semi-color-warning: var(--color-warning);
+  --semi-color-warning-light-default: var(--color-warning-bg);
+  --semi-color-success: var(--color-success);
+  --semi-color-success-light-default: var(--color-success-bg);
+  --semi-color-info: var(--color-info);
+  --semi-color-info-light-default: var(--color-info-bg);
 
   /* 链接 */
   --semi-color-link: var(--color-primary);
@@ -26,7 +40,7 @@ body {
 
   /* 边框与焦点 */
   --semi-color-border: var(--color-border);
-  --semi-color-focus-border: var(--color-primary);
+  --semi-color-focus-border: var(--color-focus);
 
   /* 背景 */
   --semi-color-bg-0: var(--color-bg-surface);
@@ -37,5 +51,95 @@ body {
   --semi-border-radius-medium: var(--radius-lg);
 
   /* 阴影（浮层） */
-  --semi-color-shadow: var(--shadow-overlay);
+  --semi-color-shadow: var(--color-shadow);
+  --semi-color-overlay-bg: var(--color-overlay);
+}
+
+/* 输入组件由外层容器显示焦点边框，内部原生控件沿用同一焦点提示。 */
+:is(.semi-input, .semi-input-textarea):focus-visible {
+  outline: none;
+}
+
+/* 白底描边控件和所在的工具栏形成清晰层次，校验与焦点边框仍由组件绘制。 */
+body :is(.semi-input-wrapper, .semi-input-textarea-wrapper, .semi-select) {
+  --semi-color-fill-0: var(--color-bg-surface);
+  --semi-color-fill-1: var(--color-bg-hover);
+  --semi-color-fill-2: var(--color-primary-light);
+}
+
+body .semi-input-wrapper:not(
+  .semi-input-wrapper-focus, .semi-input-wrapper-disabled,
+  .semi-input-wrapper-error, .semi-input-wrapper-warning, .semi-input-borderless
+),
+body .semi-input-textarea-wrapper:not(
+  .semi-input-textarea-wrapper-focus, .semi-input-textarea-wrapper-disabled, .semi-input-textarea-wrapper-readonly,
+  .semi-input-textarea-wrapper-error, .semi-input-textarea-wrapper-warning, .semi-input-textarea-borderless
+),
+body .semi-select:not(
+  :focus, .semi-select-focus, .semi-select-open, .semi-select-disabled,
+  .semi-select-error, .semi-select-warning, .semi-select-borderless
+) {
+  border-color: var(--color-border-strong);
+}
+
+/* 将无底色的中性按钮与正文区分开。 */
+body .semi-button-tertiary.semi-button-borderless:not(.semi-button-disabled) {
+  color: var(--color-text-2);
+}
+
+/* 浅色按钮与实心按钮使用同样清楚的键盘焦点。 */
+body .semi-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+body .semi-sidesheet-inner {
+  background: var(--color-bg-surface);
+}
+
+body .semi-sidesheet-header {
+  align-items: center;
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+body .semi-sidesheet-body {
+  padding-block: var(--space-4);
+}
+
+body .semi-sidesheet-footer {
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-nav);
+}
+
+/* Semi 浅色标签直接读取色阶，按状态映射到项目配色。 */
+body .semi-tag-green-light {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+body .semi-tag-grey-light {
+  background-color: var(--color-bg-neutral);
+  color: var(--color-text-2);
+}
+
+body .semi-tag-red-light {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-hover);
+}
+
+body :is(.semi-tag-amber-light, .semi-tag-orange-light) {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+body .semi-tag-blue-light {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-hover);
+}
+
+body .semi-tag-cyan-light {
+  background-color: var(--color-info-bg);
+  color: var(--color-info);
 }

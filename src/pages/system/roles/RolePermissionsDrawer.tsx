@@ -1,6 +1,7 @@
 import { Form } from '@douyinfe/semi-ui-19'
 import { DirectoryEditor } from '../../directory/DirectoryEditor'
 import type { EditorStateProps } from '../../directory/DirectoryEditor'
+import { useAuth } from '../../../app/authContext'
 import { permissionCatalog } from '../../../app/permissions'
 import type { Permission } from '../../../app/permissions'
 import { isLockedRole } from './rolesApi'
@@ -19,11 +20,14 @@ function normalize(values: Record<string, string[]>): RolePermissionFields {
   }
 }
 
-/** 按模块配置权限（与角色资料分开保存、分开校验） */
+/** 按模块配置权限（与角色资料分开保存、分开校验；独立 roles:grant 授权） */
 export function RolePermissionsDrawer({ role, ...props }: EditorStateProps<RolePermissionFields> & {
   role?: ManagedRole
 }) {
+  const { can } = useAuth()
   const locked = Boolean(role && isLockedRole(role.id))
+  // 独立授权标识：无配置角色权限的账号只读展示，不可保存
+  const readonly = !can('roles:grant')
   const granted = role?.permissions ?? []
   const initial = Object.fromEntries(permissionCatalog.map((module) => [
     fieldOf(module.key),
@@ -36,9 +40,12 @@ export function RolePermissionsDrawer({ role, ...props }: EditorStateProps<RoleP
       {locked ? (
         <p className="roles-locked">内置管理员角色的授权已锁定，始终拥有全部权限。</p>
       ) : null}
+      {readonly ? (
+        <p className="roles-locked">当前账号没有配置角色权限的权限，仅可查看现有授权。</p>
+      ) : null}
       {permissionCatalog.map((module) => (
         <Form.CheckboxGroup key={module.key} field={fieldOf(module.key)} label={module.label}
-          disabled={locked} direction="horizontal" className="roles-permissions"
+          disabled={locked || readonly} direction="horizontal" className="roles-permissions"
           options={module.items.map((item) => ({ value: item.value, label: item.label }))} />
       ))}
     </DirectoryEditor>

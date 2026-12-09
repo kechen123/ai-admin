@@ -5,6 +5,26 @@ test.beforeEach(async ({ page }) => {
   await demoLogin(page, 'admin')
 })
 
+test('商品搜索框聚焦时只显示外层边框', async ({ page }) => {
+  await page.goto('/products')
+  const keyword = page.getByRole('textbox', { name: '商品名称或 SKU' })
+  const wrapper = page.locator('.semi-input-wrapper').filter({ has: keyword })
+  await expect(wrapper).toBeVisible()
+  const restingBorder = await wrapper.evaluate((element) => getComputedStyle(element).borderColor)
+
+  await keyword.click()
+  await expect(keyword).toBeFocused()
+  await expect(keyword).toHaveCSS('outline-style', 'none')
+  await expect(wrapper).toHaveCSS('border-style', 'solid')
+  await expect(wrapper).not.toHaveCSS('border-color', restingBorder)
+
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(keyword).toBeFocused()
+  await expect(keyword).toHaveCSS('outline-style', 'none')
+  await expect(wrapper).not.toHaveCSS('border-color', restingBorder)
+})
+
 test('按名称、SKU、分类和状态筛选，并区分库存状态', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: '商品管理' }).click()

@@ -1,4 +1,4 @@
-import { readSessionToken, sessionChangedEvent } from './session'
+import { readSessionToken, sessionChangedEvent, sessionUrl } from './session'
 
 export class ApiError extends Error {
   readonly field?: string
@@ -18,8 +18,7 @@ export class ApiError extends Error {
 export const sessionHeaderName = 'X-Demo-Session'
 
 /** 统一附加演示会话标识（仅当前标签页保存的标识） */
-function withSession(options?: RequestInit): RequestInit {
-  const token = readSessionToken()
+function withSession(token: string | null, options?: RequestInit): RequestInit {
   if (!token) return options ?? {}
   const headers = new Headers(options?.headers)
   headers.set(sessionHeaderName, token)
@@ -31,11 +30,14 @@ function notifySessionInvalidated() {
 }
 
 export async function apiRequest<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, withSession(options))
+  const token = readSessionToken()
+  const response = await fetch(url, withSession(token, options))
   if (!response.ok) {
     const error = await response.json().catch(() => null)
-    // 带会话标识的请求被拒时，通知会话层重新校验（过期 / 撤权后主动退出）
-    if (response.status === 401 && readSessionToken()) notifySessionInvalidated()
+    // 会话校验由调用方处理，业务请求只通知发起时的会话重新校验。
+    if (response.status === 401 && url !== sessionUrl && token && token === readSessionToken()) {
+      notifySessionInvalidated()
+    }
     throw new ApiError(
       error?.message ?? '请求失败，请重试。',
       error?.field,

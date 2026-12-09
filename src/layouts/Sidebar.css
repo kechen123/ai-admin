@@ -5,11 +5,15 @@
   flex-direction: column;
   background: var(--color-bg-nav);
   border-right: 1px solid var(--color-border);
-  transition: width 0.18s ease;
+  transition: width var(--motion-disclosure) var(--motion-ease-out);
 }
 
 .admin-shell--collapsed .admin-sidebar {
   width: var(--sidebar-width-collapsed);
+}
+
+.admin-sidebar:has(.admin-sidebar__toggle:focus-visible) {
+  transition: none;
 }
 
 .admin-sidebar__brand {
@@ -19,6 +23,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
   overflow: hidden;
 }
 
@@ -37,7 +42,7 @@
 .admin-nav {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-3) 0;
+  padding: var(--space-3) var(--space-1);
 }
 
 .admin-nav__item {
@@ -48,11 +53,57 @@
   margin-bottom: var(--space-1);
 }
 
-.admin-nav__group-label {
-  padding: var(--space-2) var(--space-3) var(--space-1);
-  color: var(--color-text-3);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
+.admin-nav__group-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-weight: var(--font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+}
+
+.admin-nav__chevron {
+  margin-inline-start: auto;
+  transition: transform var(--motion-disclosure) var(--motion-ease-out);
+}
+
+.admin-nav__group-toggle[aria-expanded='true'] .admin-nav__chevron {
+  transform: rotate(90deg);
+}
+
+.admin-nav__children {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--motion-disclosure) var(--motion-ease-out),
+    opacity var(--motion-feedback) ease,
+    visibility var(--motion-disclosure);
+}
+
+.admin-nav__child-list {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.admin-nav__children[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.admin-shell:not(.admin-shell--collapsed) .admin-nav__child-list {
+  padding-inline-start: var(--space-3);
+}
+
+.admin-shell--collapsed .admin-nav__children {
+  display: block;
+}
+
+.admin-nav__group:has(> .admin-nav__item > .admin-nav__group-toggle:focus-visible) > .admin-nav__children,
+.admin-nav__group-toggle:focus-visible .admin-nav__chevron {
+  transition: none;
 }
 
 .admin-nav__link {
@@ -65,11 +116,16 @@
   color: var(--color-text-2);
   font-size: var(--font-size-body);
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--motion-feedback) ease, color var(--motion-feedback) ease;
 }
 
 .admin-nav__link svg {
   flex: none;
+}
+
+.admin-nav__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .admin-nav__link:hover {
@@ -78,7 +134,8 @@
 }
 
 .admin-nav__link--active,
-.admin-nav__link--active:hover {
+.admin-nav__link--active:hover,
+.admin-nav__group-toggle[data-current-branch='true'] {
   background: var(--color-primary-light);
   color: var(--color-primary);
   font-weight: var(--font-weight-medium);
@@ -92,6 +149,7 @@
 .admin-sidebar__footer {
   flex: none;
   padding: var(--space-2);
+  border-top: 1px solid var(--color-border);
 }
 
 .admin-sidebar__toggle {
@@ -109,7 +167,7 @@
   font-size: var(--font-size-body);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--motion-feedback) ease, color var(--motion-feedback) ease;
 }
 
 .admin-sidebar__toggle:hover {
@@ -120,4 +178,27 @@
 .admin-shell--collapsed .admin-sidebar__toggle {
   justify-content: center;
   padding: 0;
+}
+
+.admin-sidebar :is(.admin-nav__link, .admin-sidebar__toggle):active {
+  background: var(--color-primary-light-hover);
+}
+
+.admin-nav__link:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 700px) {
+  .admin-shell:not(.admin-shell--collapsed) .admin-sidebar {
+    width: min(var(--sidebar-width), 38vw);
+  }
+
+  .admin-shell:not(.admin-shell--collapsed) .admin-nav__item {
+    padding-inline: var(--space-1);
+  }
+
+  .admin-shell:not(.admin-shell--collapsed) .admin-nav__link {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
 }

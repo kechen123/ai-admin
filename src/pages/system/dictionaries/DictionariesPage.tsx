@@ -69,12 +69,14 @@ function DictionaryDirectory() {
                   itemsOpener.current = event.currentTarget
                   setItems({ type, shown: true })
                 }}>字典项</Button>
-              <Button theme="borderless" type={type.status === 'active' ? 'danger' : 'tertiary'}
-                aria-label={`${type.status === 'active' ? '停用' : '启用'} ${type.name}`}
-                disabled={list.isPlaceholderData}
-                onClick={(event) => toggleStatus(event.currentTarget, type)}>
-                {type.status === 'active' ? '停用' : '启用'}
-              </Button>
+              {can('dictionaries:update') ? (
+                <Button theme="borderless" type={type.status === 'active' ? 'danger' : 'tertiary'}
+                  aria-label={`${type.status === 'active' ? '停用' : '启用'} ${type.name}`}
+                  disabled={list.isPlaceholderData}
+                  onClick={(event) => toggleStatus(event.currentTarget, type)}>
+                  {type.status === 'active' ? '停用' : '启用'}
+                </Button>
+              ) : null}
             </>
           )}
           onEdit={can('dictionaries:update') ? (button) => editor.open(button, type) : undefined}

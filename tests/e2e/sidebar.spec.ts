@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { demoLogin } from './auth'
+import { apiFetch, demoLogin } from './auth'
 
 test.beforeEach(async ({ page }) => {
   await demoLogin(page, 'admin')
@@ -46,16 +46,80 @@ test.describe('侧栏展开与折叠', () => {
 
   test('展开后刷新保持展开', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: '收起侧栏' }).click()
-    await expect(page.getByRole('button', { name: '展开侧栏' })).toBeVisible()
+    await page.getByRole('button', { name: '收起侧栏' }).press('Space')
+    await expect(page.getByRole('button', { name: '展开侧栏' })).toBeFocused()
 
-    await page.getByRole('button', { name: '展开侧栏' }).click()
-    await expect(page.getByRole('button', { name: '收起侧栏' })).toBeVisible()
+    await page.getByRole('button', { name: '展开侧栏' }).press('Enter')
+    await expect(page.getByRole('button', { name: '收起侧栏' })).toBeFocused()
 
     await page.reload()
     await expect(page.getByRole('button', { name: '收起侧栏' })).toBeVisible()
     expect(
       await page.evaluate(() => window.localStorage.getItem('ai-admin:sidebar-collapsed')),
     ).toBe('false')
+  })
+
+  test('多级分组可独立收起，进入子页面时展开其祖先', async ({ page }) => {
+    await page.goto('/')
+    const created = await apiFetch(page, '/api/demo/menus', {
+      method: 'POST',
+      body: {
+        name: '商品目录',
+        type: 'group',
+        icon: 'folder',
+        parentId: 'menu-business',
+        sortOrder: 10,
+        visible: true,
+      },
+    })
+    expect(created.status).toBe(201)
+    const groupId = created.body?.id
+    expect(typeof groupId).toBe('string')
+    const moved = await apiFetch(page, '/api/demo/menus/menu-products', {
+      method: 'PATCH',
+      body: { parentId: groupId },
+    })
+    expect(moved.status).toBe(200)
+    await page.reload()
+
+    const nav = page.getByRole('navigation', { name: '主导航' })
+    const business = nav.getByRole('button', { name: '业务管理' })
+    const catalog = nav.getByRole('button', { name: '商品目录' })
+    const products = nav.getByRole('link', { name: '商品管理' })
+    const categories = nav.getByRole('link', { name: '分类管理' })
+    await expect(products).toBeVisible()
+
+    await catalog.press('Space')
+    await expect(catalog).toHaveAttribute('aria-expanded', 'false')
+    await expect(products).toBeHidden()
+    await expect(categories).toBeVisible()
+
+    await business.click()
+    await expect(business).toHaveAttribute('aria-expanded', 'false')
+    await expect(catalog).toBeHidden()
+    await expect(categories).toBeHidden()
+    await business.click()
+    await expect(catalog).toHaveAttribute('aria-expanded', 'false')
+    await business.click()
+
+    await page.getByRole('button', { name: '收起侧栏' }).click()
+    await products.click()
+    await page.getByRole('button', { name: '展开侧栏' }).click()
+    await expect(business).toHaveAttribute('aria-expanded', 'true')
+    await expect(catalog).toHaveAttribute('aria-expanded', 'true')
+    await expect(products).toHaveAttribute('aria-current', 'page')
+  })
+
+  test('窄屏默认收起侧栏，手动展开后保留偏好', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/categories')
+    await expect(page.getByRole('button', { name: '展开侧栏' })).toBeVisible()
+    const content = page.getByRole('main')
+    await expect(content.getByRole('region', { name: '分类列表' })).toBeVisible()
+    expect(await content.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+
+    await page.getByRole('button', { name: '展开侧栏' }).click()
+    await page.reload()
+    await expect(page.getByRole('button', { name: '收起侧栏' })).toBeVisible()
   })
 })

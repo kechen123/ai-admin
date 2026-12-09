@@ -1,5 +1,5 @@
 import { http } from 'msw'
-import { operationLogsUrl } from '../pages/system/logs/logsApi'
+import { logInDayRange, operationLogsUrl } from '../pages/system/logs/logsApi'
 import { requirePermission } from './authGuard'
 import { demoList, withDemoDelay } from './demoStore'
 import { readOperationLogs } from './operationLog'
@@ -15,10 +15,9 @@ export const operationLogHandlers = [
       const keyword = query.keyword.toLowerCase()
       const from = params.get('from')?.trim() ?? ''
       const to = params.get('to')?.trim() ?? ''
-      const day = log.at.slice(0, 10)
+      // 日期筛选与页面展示共用同一时区语义：按展示日期归日
       return (query.status === 'all' || log.action === query.status)
-        && (!from || day >= from)
-        && (!to || day <= to)
+        && logInDayRange(log.at, from, to)
         && (log.operator.toLowerCase().includes(keyword)
           || log.target.toLowerCase().includes(keyword)
           || log.detail.toLowerCase().includes(keyword))

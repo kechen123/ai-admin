@@ -54,6 +54,7 @@ test('按关键字、操作类型和时间范围筛选', async ({ page }) => {
   await filters.getByRole('textbox', { name: '开始日期' }).fill('2026-11-18')
   await filters.getByRole('textbox', { name: '结束日期' }).fill('2026-11-18')
   await filters.getByRole('button', { name: '搜索' }).click()
+  await expect(page).toHaveURL(/\?from=2026-11-18&to=2026-11-18$/)
   await expect(list.getByRole('row', { name: /验收示例/ })).toBeVisible()
   await expect(list.getByRole('row', { name: /商品/ })).toHaveCount(0)
 

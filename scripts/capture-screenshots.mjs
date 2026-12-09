@@ -8,7 +8,7 @@
  *
  * 环境变量：
  *   BASE_URL  目标地址，默认 http://localhost:5173
- *   OUT_DIR   截图输出目录，默认 screenshots
+ *   OUT_DIR   截图输出目录，默认 screenshots/local（ui-polish 使用其子目录）
  */
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
@@ -16,7 +16,7 @@ import { chromium, expect } from '@playwright/test'
 
 const baseURL = process.env.BASE_URL ?? 'http://localhost:5173'
 const uiPolish = process.argv[2] === 'ui-polish'
-const outDir = path.resolve(process.env.OUT_DIR ?? (uiPolish ? 'screenshots/ui-polish' : 'screenshots'))
+const outDir = path.resolve(process.env.OUT_DIR ?? (uiPolish ? 'screenshots/local/ui-polish' : 'screenshots/local'))
 const minimal = process.argv[2] === 'minimal'
 
 await mkdir(outDir, { recursive: true })
@@ -212,6 +212,6 @@ await browser.close()
 console.log('\n=== 截图清单 ===')
 for (const item of saved) {
   console.log(
-    `${item.name}\n  说明: ${item.description}\n  地址: ${item.url}\n  视口: ${item.viewport.width}x${item.viewport.height}`,
+    `${item.name}\n  说明: ${item.description}\n  地址: ${item.url}\n  视口: ${item.viewport}`,
   )
 }

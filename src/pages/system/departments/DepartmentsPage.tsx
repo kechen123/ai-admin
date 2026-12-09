@@ -107,12 +107,14 @@ function DepartmentDirectory() {
       render: (_value, department) => (
         <RowActions name={department.name} disabled={list.isPlaceholderData}
           extra={(
-            <Button theme="borderless" type={department.status === 'active' ? 'danger' : 'tertiary'}
-              aria-label={`${department.status === 'active' ? '停用' : '启用'} ${department.name}`}
-              disabled={list.isPlaceholderData}
-              onClick={(event) => toggleStatus(event.currentTarget, department)}>
-              {department.status === 'active' ? '停用' : '启用'}
-            </Button>
+            can('departments:update') ? (
+              <Button theme="borderless" type={department.status === 'active' ? 'danger' : 'tertiary'}
+                aria-label={`${department.status === 'active' ? '停用' : '启用'} ${department.name}`}
+                disabled={list.isPlaceholderData}
+                onClick={(event) => toggleStatus(event.currentTarget, department)}>
+                {department.status === 'active' ? '停用' : '启用'}
+              </Button>
+            ) : null
           )}
           onEdit={can('departments:update') ? (button) => editor.open(button, department) : undefined}
           onDelete={can('departments:delete') ? (button) => confirmation.ask(button, {
@@ -130,7 +132,9 @@ function DepartmentDirectory() {
 
   return (
     <>
-      <div className="departments-layout">
+      <DirectoryHeader entity="部门" addRef={addRef}
+        onAdd={can('departments:create') ? editor.open : undefined} />
+      <div className="directory-split">
         <section className="dept-tree-panel" aria-label="部门树面板">
           <h2 className="dept-tree-panel__title">部门树</h2>
           {tree.isLoading ? <p role="status" className="dept-tree-panel__state">正在加载部门树…</p>
@@ -145,8 +149,6 @@ function DepartmentDirectory() {
             )}
         </section>
         <div className="departments-main">
-          <DirectoryHeader entity="部门" addRef={addRef}
-            onAdd={can('departments:create') ? editor.open : undefined} />
           <DirectoryFilterBar entity="部门" keywordLabel="部门名称或编码" applied={query}
             statuses={departmentStatusLabels} onApply={(filters) => update({ ...filters, page: 1 })} />
           <DirectoryTable entity="部门" totalLabel="个部门" total={list.isError ? 0 : (list.data?.total ?? 0)}

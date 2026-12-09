@@ -1,0 +1,4 @@
+interface:
+  display_name: "ai-admin 项目接入与业务开发"
+  short_description: "按 ai-admin 项目约定接入真实后端、开发业务功能并验证交付"
+  default_prompt: "使用 $ai-admin 阅读当前项目约定，按我提供的接口和业务规则实现本次任务，并验证实际访问流程。"

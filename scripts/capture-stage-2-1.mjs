@@ -6,14 +6,14 @@
  *
  * 环境变量：
  *   BASE_URL  目标地址，默认 http://localhost:5173
- *   OUT_DIR   输出目录，默认 screenshots/stage-2.1
+ *   OUT_DIR   输出目录，默认 screenshots/local/stage-2.1
  */
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { chromium, expect } from '@playwright/test'
 
 const baseURL = process.env.BASE_URL ?? 'http://localhost:5173'
-const outDir = path.resolve(process.env.OUT_DIR ?? 'screenshots/stage-2.1')
+const outDir = path.resolve(process.env.OUT_DIR ?? 'screenshots/local/stage-2.1')
 
 await mkdir(outDir, { recursive: true })
 
@@ -48,7 +48,9 @@ await shoot(page, 'login.png', { description: '登录页：演示账号快速填
 // 管理员分组导航（首页）
 await demoLogin(page, '管理员')
 await page.goto(`${baseURL}/`)
-await expect(page.locator('.admin-nav__group-label').first()).toBeVisible()
+const navigation = page.getByRole('navigation', { name: '主导航' })
+await expect(navigation.getByRole('button', { name: '业务管理' })).toBeVisible()
+await expect(navigation.getByRole('button', { name: '系统管理' })).toBeVisible()
 await shoot(page, 'admin-nav.png', { description: '管理员登录后首页：侧栏业务管理 / 系统管理分组导航（1440×900）', settle: 500 })
 
 // 角色权限配置

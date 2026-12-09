@@ -25,7 +25,9 @@ function AccountArea() {
 
 export function AdminLayout() {
   const location = useLocation()
-  const [collapsed, setCollapsed] = useState<boolean>(() => readSidebarCollapsed())
+  const [collapsed, setCollapsed] = useState(() =>
+    readSidebarCollapsed(undefined, window.matchMedia('(max-width: 700px)').matches),
+  )
 
   const activeRoute = findActiveRoute(location.pathname)
   // 顶栏标题与侧栏、文档标题共用解析后的菜单数据（无菜单项时回退注册标题）

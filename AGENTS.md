@@ -1,6 +1,6 @@
 # ai-admin — 后台工作台前端底座
 
-面向各类后台业务的通用前端底座。当前阶段为 **Phase 3**，在 Phase 2（共用后台框架、示例首页、设计系统展示页以及用户和商品管理示例）之上增加分类管理（树 + 列表）与三个模块实际复用的 CRUD 基础抽象，业务模块开发规范见 [docs/module-development.md](docs/module-development.md)。界面采用浅色、紧凑布局与清晰交互反馈。后续业务模块在本底座上增量开发，沿用本文约定。
+面向各类后台业务的通用前端底座，包含共用布局、设计系统、用户和商品等 CRUD 示例、分类树、演示会话与系统管理。源码和接口契约是开发依据，接手项目、接入真实后端或开发业务时从 [ai-admin Skill](.agents/skills/ai-admin/SKILL.md) 开始。演示 CRUD 的复用方式见 [业务模块开发规范](docs/module-development.md)。
 
 ## 目录职责
 
@@ -14,6 +14,8 @@ src/
     users/        用户管理（/users，页面、表单、API）
     products/     商品管理（/products，页面、表单、API、批量上下架）
     categories/   分类管理（/categories，树 + 列表、表单、API、层级纯逻辑）
+    system/       角色、部门、菜单、数据字典与操作日志
+    login/        登录与会话反馈
     directory/    三个业务复用的 CRUD 基础：列表、筛选、抽屉、确认交互与查询 Hook
     NotFoundPage.tsx  未知路径提示与返回首页入口
   styles/         tokens.css（项目变量）、semi-theme.css（Semi 主题映射）、base.css（全局基础样式）
@@ -21,7 +23,8 @@ src/
 docs/             业务模块开发规范（module-development.md）
 tests/e2e/        Playwright 用例
 scripts/          截图验证脚本（capture-screenshots.mjs）
-screenshots/      验证截图产物（dev / normal-build）
+screenshots/      已跟踪的基线截图与忽略的 local 输出目录
+.agents/skills/   项目接手与真实后端接入、演示 CRUD 开发
 ```
 
 - 不建提前空目录、通用数据层或全局状态仓库；组件示例与所属页面放在一起。
@@ -52,10 +55,11 @@ screenshots/      验证截图产物（dev / normal-build）
 ## 添加页面和菜单
 
 1. 在 `src/pages/<业务>/` 新建页面组件（页面专属示例、样式随页面维护）。
-2. 在 `src/app/routes.tsx` 的 `appRoutes` 追加一项（`path` / `title` / `icon` / `element`）。
-   侧栏菜单、顶栏标题、`document.title` 共用 React Router 按 `appRoutes` 得出的匹配结果，首页只匹配根路由。
-3. 未知路径自动落入 `NotFoundPage`，不需要额外注册。
-4. 新增可复用布局结构才进 `layouts/`；新增视觉变量进 `styles/tokens.css` 并在 `semi-theme.css` 映射到 `--semi-*`。
+2. 在 `src/app/routes.tsx` 的 `appRoutes` 登记稳定 `id`、路径、标题、图标、页面元素和所需访问权限。未知路径自动落入 `NotFoundPage`。
+3. 演示侧栏在 `src/mocks/menuSeed.ts` 增加对应 `routeId` 的节点，按需修改 `src/app/permissions.ts` 和 `src/mocks/roleSeed.ts`。导航用菜单数据展示层级，路由使用注册表校验直达访问权限。顶栏和 `document.title` 优先用菜单名称，回退到注册标题。
+4. 可复用布局结构放 `layouts/`，视觉变量在 `styles/tokens.css` 定义并在 `semi-theme.css` 映射到 `--semi-*`。
+
+验证新增演示菜单或角色种子时使用新的浏览器上下文。当前浏览器已保存的菜单和角色优先于种子，可在菜单或角色管理页配置已有演示数据。
 
 ## 业务模块开发规范
 
@@ -109,15 +113,16 @@ npm run preview       # 预览 dist（默认 4173）
 node scripts/capture-screenshots.mjs          # 完整截图（需 dev 或演示构建）
 node scripts/capture-screenshots.mjs minimal  # 普通构建（仅首页 + 设计系统）
 node scripts/capture-screenshots.mjs ui-polish # 1280/1440/1920px 验证及四张截图
-# 环境变量：BASE_URL（默认 http://localhost:5173）、OUT_DIR（默认 screenshots）
+node scripts/capture-stage-2-1.mjs           # 登录与系统管理截图
+# 环境变量：BASE_URL（默认 http://localhost:5173）、OUT_DIR（覆盖默认输出路径）
 ```
 
-截图位于 `screenshots/ui-polish/`。核对侧栏（200px / 56px）、顶栏（50px）、控件高度（32px）、中文字体和字号（14px 正文、26px 页标题）、4px 间距、焦点样式、表格可读性和横向溢出。
+截图默认输出到 `screenshots/local/`。视觉优化与系统管理脚本分别使用其中的 `ui-polish/` 和 `stage-2.1/` 子目录。核对侧栏、顶栏、控件尺寸、文字、间距、焦点、表格可读性和横向溢出。
 
 Phase 2 的 Playwright 布局用例检查 820、1280、1440 和 1920px。在 PowerShell 中设置 `$env:PHASE2_SCREENSHOTS='1'` 后运行 `npm run test:e2e -- tests/e2e/directory.spec.ts`，截图输出到 `screenshots/phase2/`。
 
 ## 后续阶段约定
 
 - 业务模块只在各自范围内新增页面、路由、样式与测试；不改动 `src/styles` 的既有变量语义、不绕过 `appRoutes` 配置。
-- 本阶段的业务 CRUD 由 MSW 提供。后续引入后端与登录权限时，沿用布局与主题入口；新增全局能力放在 `app/` 的 Provider 层。
+- 当前演示业务由 MSW 提供。接入真实后端时按 [后端接入指南](.agents/skills/ai-admin/references/backend-integration.md) 核对运行模式、请求、会话和页面入口，沿用布局与主题。新增全局能力放在 `app/` 的 Provider 层。
 - 提交前必须通过：`npm run typecheck && npm run lint && npm run test && npm run test:e2e`，涉及构建行为时补跑 `npm run build` / `npm run test:e2e:demo`。

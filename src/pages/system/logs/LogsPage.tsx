@@ -1,20 +1,28 @@
 import { useRef, useState } from 'react'
-import { Button, Input, Select, SideSheet, Table, Tag } from '@douyinfe/semi-ui-19'
+import { Banner, Button, Input, Select, SideSheet, Table, Tag } from '@douyinfe/semi-ui-19'
 import type { ColumnProps } from '@douyinfe/semi-ui-19/lib/es/table'
+import type { ListQuery } from '../../../app/demoList'
 import { restoreDirectoryFocus } from '../../directory/DirectoryConfirmation'
 import {
-  DirectoryDate, DirectoryEmpty, DirectoryHeader, DirectoryPage, DirectoryStatus,
+  DirectoryEmpty, DirectoryHeader, DirectoryPage, DirectoryStatus,
   DirectoryTable, RowActions,
 } from '../../directory/DirectoryList'
 import { useDirectoryList } from '../../directory/useDirectoryList'
 import {
-  fetchOperationLogs, logConditions, operationActionLabels, operationActionOptions,
+  fetchOperationLogs, formatLogDate, logConditions, operationActionLabels, operationActionOptions,
+  validateLogRange,
 } from './logsApi'
-import type { OperationLog } from './logsApi'
+import type { LogConditions, OperationLog } from './logsApi'
 import './logs.css'
 
 const actionStatuses = Object.fromEntries(Object.entries(operationActionLabels)) as Record<string, string>
 const resultLabels = { success: '成功', failure: '失败' } as const
+
+type LogFilters = Pick<ListQuery, 'keyword' | 'status'> & LogConditions
+
+function logFilterKey({ keyword, status, from, to }: LogFilters) {
+  return JSON.stringify([keyword, status, from, to])
+}
 
 function LogDetailDrawer({ log, onClose, onAfterClose }: {
   log?: OperationLog
@@ -31,7 +39,7 @@ function LogDetailDrawer({ log, onClose, onAfterClose }: {
           <dt>模块</dt><dd>{log.module}</dd>
           <dt>操作类型</dt><dd>{operationActionLabels[log.action]}</dd>
           <dt>对象</dt><dd>{log.target || '—'}</dd>
-          <dt>时间</dt><dd><DirectoryDate value={log.at} /></dd>
+          <dt>时间</dt><dd><span className="directory-table__number">{formatLogDate(log.at)}</span></dd>
           <dt>结果</dt>
           <dd><DirectoryStatus active={log.result === 'success'}>{resultLabels[log.result]}</DirectoryStatus></dd>
           <dt>描述</dt><dd>{log.detail || '—'}</dd>
@@ -47,12 +55,21 @@ function LogsDirectory() {
   const detailOpener = useRef<HTMLElement | null>(null)
   // 只读页面的空引用占位（浮层关闭后的焦点回退锚点）
   const anchorRef = useRef<HTMLDivElement>(null)
-  const appliedKey = JSON.stringify([query.keyword, query.status, query.from, query.to])
-  const [draft, setDraft] = useState({
-    key: appliedKey, keyword: query.keyword, action: query.status, from: query.from, to: query.to,
-  })
-  if (draft.key !== appliedKey) {
-    setDraft({ key: appliedKey, keyword: query.keyword, action: query.status, from: query.from, to: query.to })
+  const appliedFilters: LogFilters = { keyword: query.keyword, status: query.status, from: query.from, to: query.to }
+  const appliedKey = logFilterKey(appliedFilters)
+  const [draft, setDraft] = useState(appliedFilters)
+  const [filterNavigation, setFilterNavigation] = useState({ appliedKey, submittedKey: appliedKey })
+  const [rangeError, setRangeError] = useState<string | null>(null)
+  if (filterNavigation.appliedKey !== appliedKey) {
+    setFilterNavigation({ appliedKey, submittedKey: appliedKey })
+    // 提交或重置的 URL 生效时保留随后输入的内容，浏览器前进后退则恢复 URL 条件。
+    if (filterNavigation.submittedKey !== appliedKey) setDraft(appliedFilters)
+  }
+
+  function applyFilters(filters: LogFilters) {
+    setDraft(filters)
+    setFilterNavigation({ appliedKey, submittedKey: logFilterKey(filters) })
+    update({ ...filters, page: 1 })
   }
 
   const columns: ColumnProps<OperationLog>[] = [
@@ -71,7 +88,7 @@ function LogsDirectory() {
     },
     {
       title: '时间', dataIndex: 'at', width: 160,
-      render: (value: string) => <DirectoryDate value={value} />,
+      render: (value: string) => <span className="directory-table__number">{formatLogDate(value)}</span>,
     },
     {
       title: '描述', dataIndex: 'detail', ellipsis: { showTitle: true },
@@ -95,33 +112,36 @@ function LogsDirectory() {
   return (
     <>
       <DirectoryHeader entity="日志" addRef={anchorRef} />
-      <form className="logs-filters" aria-label="日志筛选" onSubmit={(event) => {
+      <form className="directory-filters" aria-label="日志筛选" onSubmit={(event) => {
         event.preventDefault()
-        update({
-          keyword: draft.keyword.trim(),
-          status: draft.action,
-          from: draft.from.trim(),
-          to: draft.to.trim(),
-          page: 1,
-        })
+        const from = draft.from.trim()
+        const to = draft.to.trim()
+        // 校验起止日期：格式、真实日期与先后顺序
+        const error = validateLogRange(from, to)
+        setRangeError(error)
+        if (error) return
+        applyFilters({ ...draft, keyword: draft.keyword.trim(), from, to })
       }}>
-        <Input className="logs-filters__keyword" aria-label="操作人、对象或描述"
+        <Input className="directory-filters__keyword" aria-label="操作人、对象或描述"
           placeholder="搜索操作人、对象或描述" showClear value={draft.keyword}
           onChange={(value) => setDraft((current) => ({ ...current, keyword: value }))} />
         <span className="logs-filters__label" id="logs-action-label">操作类型</span>
         <Select className="logs-filters__select" aria-labelledby="logs-action-label"
-          value={draft.action}
-          onSelect={(value) => setDraft((current) => ({ ...current, action: String(value) }))}
+          value={draft.status}
+          onSelect={(value) => setDraft((current) => ({ ...current, status: String(value) }))}
           optionList={[{ value: 'all', label: '全部操作' }, ...operationActionOptions]} />
-        <Input aria-label="开始日期" placeholder="开始日期（如 2026-11-01）" showClear value={draft.from}
+        <Input className="logs-filters__date" aria-label="开始日期" placeholder="开始日期（如 2026-11-01）" showClear value={draft.from}
           onChange={(value) => setDraft((current) => ({ ...current, from: value }))} />
-        <Input aria-label="结束日期" placeholder="结束日期（如 2026-11-30）" showClear value={draft.to}
+        <Input className="logs-filters__date" aria-label="结束日期" placeholder="结束日期（如 2026-11-30）" showClear value={draft.to}
           onChange={(value) => setDraft((current) => ({ ...current, to: value }))} />
         <Button htmlType="submit" theme="outline">搜索</Button>
         <Button type="tertiary" theme="borderless" onClick={() => {
-          setDraft({ key: appliedKey, keyword: '', action: 'all', from: '', to: '' })
-          update({ keyword: '', status: 'all', from: '', to: '', page: 1 })
+          setRangeError(null)
+          applyFilters({ keyword: '', status: 'all', from: '', to: '' })
         }}>重置</Button>
+        {rangeError ? (
+          <Banner className="logs-filters__error" type="danger" closeIcon={null} description={rangeError} />
+        ) : null}
       </form>
       <DirectoryTable entity="日志" totalLabel="条记录" total={list.isError ? 0 : (list.data?.total ?? 0)}
         query={query} busy={list.isFetching} onPage={(page) => update({ page })}

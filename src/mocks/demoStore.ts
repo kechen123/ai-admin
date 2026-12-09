@@ -8,7 +8,31 @@ interface DemoRow {
   updatedAt: string
 }
 
-export function createDemoStore<T extends DemoRow>(name: string, seed: T[]) {
+/**
+ * 共同写入边界（锁名）：
+ * - 关联写入边界：用户关联写入 / 恢复与角色、部门的关联校验和删除共用，
+ *   保证并发分配与删除不会留下悬空外键
+ * - 字典写入边界：字典类型与字典项共用，保证建项与删类型不会留下悬空外键
+ * 同一边界内的操作在同一把锁内串行，校验基于锁内最新数据；
+ * 边界内不得再嵌套获取同一把锁。
+ */
+export const associationWriteLock = 'ai-admin:demo-associations-v1'
+export const dictionaryWriteLock = 'ai-admin:demo-dictionaries-v1'
+
+/** 无 Web Locks 时按锁名串行执行的回退队列（同一写入边界保持互斥语义） */
+const lockQueues = new Map<string, Promise<unknown>>()
+
+function withNamedLock<T>(name: string, operation: () => T | Promise<T>): Promise<T> {
+  if (globalThis.navigator?.locks) {
+    return navigator.locks.request(name, operation) as Promise<T>
+  }
+  const previous = lockQueues.get(name) ?? Promise.resolve()
+  const run = previous.then(operation, operation)
+  lockQueues.set(name, run.then(() => undefined, () => undefined))
+  return run
+}
+
+export function createDemoStore<T extends DemoRow>(name: string, seed: T[], lockName = `ai-admin:demo-${name}-v1`) {
   const storageKey = `ai-admin:demo-${name}-v1`
 
   function read(): T[] {
@@ -40,9 +64,7 @@ export function createDemoStore<T extends DemoRow>(name: string, seed: T[]) {
   }
 
   function mutate(operation: () => Response | Promise<Response>) {
-    return withDemoDelay(() => globalThis.navigator?.locks
-      ? navigator.locks.request(storageKey, operation)
-      : operation())
+    return withDemoDelay(() => withNamedLock(lockName, operation))
   }
 
   return { read, write, reset, remove, mutate }

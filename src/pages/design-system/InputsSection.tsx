@@ -1,7 +1,20 @@
 import { useState } from 'react'
-import { Input, Select } from '@douyinfe/semi-ui-19'
+import {
+  Cascader, Checkbox, CheckboxGroup, DatePicker, Input, InputNumber, Radio, RadioGroup, Select,
+  Switch, TimePicker, TreeSelect,
+} from '@douyinfe/semi-ui-19'
 import { Search } from 'lucide-react'
 import './design-system.css'
+
+const categoryOptions = [
+  { key: 'office', value: 'office', label: '办公文具', children: [
+    { key: 'notebooks', value: 'notebooks', label: '纸品本册' },
+    { key: 'pens', value: 'pens', label: '书写工具' },
+  ] },
+  { key: 'electronics', value: 'electronics', label: '数码配件', children: [
+    { key: 'chargers', value: 'chargers', label: '充电设备' },
+  ] },
+]
 
 export function InputsSection() {
   const [name, setName] = useState('')
@@ -63,6 +76,48 @@ export function InputsSection() {
         <div className="ds-field">
           <span className="ds-field__label" id="ds-disabled-status-label">禁用选择</span>
           <Select aria-labelledby="ds-disabled-status-label" placeholder="当前不可更改" disabled />
+        </div>
+        <div className="ds-field">
+          <label className="ds-field__label" htmlFor="ds-demo-quantity">数字输入</label>
+          <InputNumber id="ds-demo-quantity" min={0} max={999} defaultValue={12} />
+        </div>
+        <div className="ds-field ds-field--wide">
+          <span className="ds-field__label" id="ds-demo-date-label">日期范围</span>
+          <DatePicker type="dateRange" aria-labelledby="ds-demo-date-label" />
+        </div>
+        <div className="ds-field">
+          <span className="ds-field__label" id="ds-demo-time-label">时间选择</span>
+          <TimePicker format="HH:mm" aria-labelledby="ds-demo-time-label" />
+        </div>
+        <div className="ds-field">
+          <span className="ds-field__label" id="ds-demo-tree-select-label">树形选择</span>
+          <TreeSelect aria-labelledby="ds-demo-tree-select-label" placeholder="选择商品分类"
+            treeData={categoryOptions} filterTreeNode showClear />
+        </div>
+        <div className="ds-field">
+          <span className="ds-field__label" id="ds-demo-cascader-label">级联选择</span>
+          <Cascader aria-labelledby="ds-demo-cascader-label" placeholder="选择完整分类路径"
+            treeData={categoryOptions} showClear />
+        </div>
+      </div>
+      <div className="ds-fields ds-choices">
+        <div className="ds-field">
+          <span className="ds-field__label" id="ds-demo-radio-label">可见范围</span>
+          <RadioGroup aria-labelledby="ds-demo-radio-label" defaultValue="internal">
+            <Radio value="internal">内部</Radio>
+            <Radio value="public">公开</Radio>
+          </RadioGroup>
+        </div>
+        <div className="ds-field">
+          <span className="ds-field__label" id="ds-demo-checkbox-label">通知渠道</span>
+          <CheckboxGroup aria-labelledby="ds-demo-checkbox-label" defaultValue={['inbox']}>
+            <Checkbox value="inbox">站内信</Checkbox>
+            <Checkbox value="email">邮件</Checkbox>
+          </CheckboxGroup>
+        </div>
+        <div className="ds-field">
+          <span className="ds-field__label" id="ds-demo-switch-label">自动通知</span>
+          <Switch aria-labelledby="ds-demo-switch-label" defaultChecked />
         </div>
       </div>
       <p className="ds-note">

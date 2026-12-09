@@ -7,6 +7,7 @@ import {
 import { apiRequest, sendJson } from '../../../app/apiClient'
 import { listSearchParams } from '../../../app/demoList'
 import type { ListQuery, ListResult } from '../../../app/demoList'
+import type { HierarchyNode } from '../../../app/hierarchy'
 import type { Permission } from '../../../app/permissions'
 import { permissionCatalog } from '../../../app/permissions'
 
@@ -81,6 +82,8 @@ export interface MenuRow extends ManagedMenu {
   parentName: string | null
 }
 
+export type MenuTreeRow = HierarchyNode<ManagedMenu>
+
 /** 菜单可见权限选项（按模块分组展开为扁平选项） */
 export const menuPermissionOptions = [
   { value: '', label: '不限（登录即可见）' },
@@ -92,8 +95,8 @@ export function fetchMenus(signal: AbortSignal) {
   return apiRequest<{ menus: ManagedMenu[] }>(menusUrl, { signal })
 }
 
-export function fetchMenuRows(query: ListQuery, signal: AbortSignal) {
-  return apiRequest<ListResult<MenuRow>>(`${menusUrl}/rows?${listSearchParams(query)}`, { signal })
+export function fetchMenuTree(query: ListQuery, signal: AbortSignal) {
+  return apiRequest<ListResult<MenuTreeRow>>(`${menusUrl}/tree?${listSearchParams(query)}`, { signal })
 }
 
 export function saveMenu(fields: MenuFields, id?: string) {

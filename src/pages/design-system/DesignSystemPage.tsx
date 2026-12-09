@@ -1,7 +1,10 @@
 import { ActionsSection } from './ActionsSection'
 import { DataSection } from './DataSection'
+import { FeedbackSection } from './FeedbackSection'
 import { FormSection } from './FormSection'
 import { InputsSection } from './InputsSection'
+import { MediaSection } from './MediaSection'
+import { NavigationSection } from './NavigationSection'
 import { OverlaysSection } from './OverlaysSection'
 
 export function DesignSystemPage() {
@@ -14,19 +17,23 @@ export function DesignSystemPage() {
         </div>
       </header>
       <nav className="ds-index" aria-label="组件分类">
+        <a href="#ds-media-title">上传与图片</a>
         <a href="#ds-actions-title">操作</a>
+        <a href="#ds-overlays-title">浮层</a>
         <a href="#ds-inputs-title">输入</a>
         <a href="#ds-form-title">表单</a>
+        <a href="#ds-navigation-title">导航与层级</a>
+        <a href="#ds-feedback-title">状态与反馈</a>
         <a href="#ds-data-title">数据展示</a>
-        <a href="#ds-overlays-title">浮层</a>
       </nav>
       <div className="ds-grid">
-        <div className="ds-stack">
-          <ActionsSection />
-          <InputsSection />
-          <OverlaysSection />
-        </div>
+        <MediaSection />
+        <ActionsSection />
+        <OverlaysSection />
+        <InputsSection />
         <FormSection />
+        <NavigationSection />
+        <FeedbackSection />
         <DataSection />
       </div>
     </div>

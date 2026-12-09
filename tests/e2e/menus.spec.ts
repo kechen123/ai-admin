@@ -21,6 +21,57 @@ test('默认菜单分组与标题共用解析后的菜单数据', async ({ page 
   await expect(page).toHaveTitle('用户管理 · 后台工作台')
 })
 
+test('管理列表按真实层级展开和收起，搜索保留命中菜单的上级', async ({ page }) => {
+  await page.goto('/system/menus')
+  const created = await apiFetch(page, '/api/demo/menus', {
+    method: 'POST',
+    body: { name: '商品目录', type: 'group', icon: 'folder', parentId: 'menu-business', sortOrder: 5, visible: true },
+  })
+  expect(created.status).toBe(201)
+  const groupId = created.body?.id
+  expect(typeof groupId).toBe('string')
+  const moved = await apiFetch(page, '/api/demo/menus/menu-products', {
+    method: 'PATCH', body: { parentId: groupId, visible: false },
+  })
+  expect(moved.status).toBe(200)
+  await page.reload()
+
+  const list = page.getByRole('region', { name: '菜单列表' })
+  const root = list.getByRole('row', { name: /业务管理/ })
+  const group = list.getByRole('row', { name: /商品目录/ })
+  const product = list.getByRole('row', { name: /商品管理/ })
+  const category = list.getByRole('row', { name: /分类管理/ })
+  await expect(list.getByRole('treegrid')).toBeVisible()
+  await expect(list.getByText('共 4 个一级菜单')).toBeVisible()
+  await expect(root).toHaveAttribute('aria-level', '1')
+  await expect(group).toHaveAttribute('aria-level', '2')
+  await expect(product).toHaveAttribute('aria-level', '3')
+  await expect(category).toHaveAttribute('aria-level', '2')
+  const [groupBox, productBox, categoryBox] = await Promise.all([group.boundingBox(), product.boundingBox(), category.boundingBox()])
+  expect(groupBox!.y).toBeLessThan(productBox!.y)
+  expect(productBox!.y).toBeLessThan(categoryBox!.y)
+
+  await group.getByRole('button', { name: '收起 商品目录' }).press('Space')
+  await expect(group.getByRole('button', { name: '展开 商品目录' })).toBeFocused()
+  await expect(product).toHaveCount(0)
+  await expect(category).toBeVisible()
+  await root.getByRole('button', { name: '收起 业务管理' }).click()
+  await expect(group).toHaveCount(0)
+  await expect(category).toHaveCount(0)
+
+  const filters = page.getByRole('form', { name: '菜单筛选' })
+  const keyword = filters.getByRole('textbox', { name: '菜单名称或路由' })
+  await keyword.fill('products')
+  await filters.getByRole('combobox', { name: '菜单状态' }).click()
+  await page.getByRole('option', { name: /隐藏$/ }).click()
+  await filters.getByRole('button', { name: '搜索' }).click()
+  await expect(group.getByRole('button', { name: '收起 商品目录' })).toBeVisible()
+  await expect(product.getByText('隐藏', { exact: true })).toBeVisible()
+  await expect(product.getByRole('button', { name: '编辑 商品管理' })).toBeEnabled()
+  await expect(category).toHaveCount(0)
+  await expect(list.getByText('共 1 个一级菜单')).toBeVisible()
+})
+
 test('菜单编辑后侧栏立即更新，刷新后保留', async ({ page }) => {
   await page.goto('/system/menus')
   const keyword = page.getByRole('form', { name: '菜单筛选' }).getByRole('textbox', { name: '菜单名称或路由' })
@@ -120,6 +171,7 @@ test('菜单可见权限只收窄导航，不改变页面访问权', async ({ pa
   await demoLogin(staffPage, 'staff')
   await staffPage.goto('/products')
   await expect(staffPage.getByRole('heading', { name: '商品管理' })).toBeVisible()
+  expect((await apiFetch(staffPage, '/api/demo/menus/tree')).status).toBe(403)
 
   // 给商品管理菜单配置普通员工没有的可见权限
   await page.goto('/system/menus')

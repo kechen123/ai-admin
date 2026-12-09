@@ -109,9 +109,9 @@ export const roleHandlers = [
     request, { module: '角色', action: 'create', permission: 'roles:create' },
     () => writeRole(request),
   ))),
-  // 权限配置与资料编辑分别校验、分别记录
+  // 权限配置独立授权（roles:grant）：与资料编辑分开校验、分开记录
   http.patch(`${rolesUrl}/:id/permissions`, ({ request, params }) => rolesStore.mutate(() => guardedWrite(
-    request, { module: '角色', action: 'grant' satisfies OperationAction, permission: 'roles:update' },
+    request, { module: '角色', action: 'grant' satisfies OperationAction, permission: 'roles:grant' },
     () => writeRolePermissions(request, String(params.id)),
   ))),
   http.patch(`${rolesUrl}/:id`, ({ request, params }) => rolesStore.mutate(async () => {

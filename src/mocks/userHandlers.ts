@@ -12,8 +12,7 @@ import type { WriteOutcome } from './operationLog'
 import { rolesStore } from './roleStore'
 import type { DemoIdentity } from './sessionStore'
 import { announceSessionChange } from './sessionRefresh'
-import { readUsers, writeUsers, mutateUsers } from './userStore'
-import { userSeed } from './userSeed'
+import { readUsers, writeUsers, mutateUsers, restoreUserRows } from './userStore'
 
 const missing = '该用户已不存在。'
 
@@ -121,21 +120,11 @@ export const userHandlers = [
     request, { module: '用户', action: 'reset', permission: 'users:reset' },
     () => {
       // 恢复用户种子时保留现有角色、部门配置；对缺失引用回退到种子值，再缺失则置空
-      // （置空的部门可在用户编辑抽屉中重新分配）
+      // （置空的部门可在用户编辑抽屉中重新分配）；默认管理员始终保留管理员角色
       const existingById = new Map(readUsers().map((user) => [user.id, user]))
       const roleIds = new Set(rolesStore.read().map((role) => role.id))
       const departmentIds = new Set(departmentsStore.read().map((entry) => entry.id))
-      const restored = userSeed.map((seed) => {
-        const existing = existingById.get(seed.id)
-        const keptDepartment = existing?.departmentId && departmentIds.has(existing.departmentId)
-          ? existing.departmentId
-          : seed.departmentId
-        return {
-          ...seed,
-          departmentId: departmentIds.has(keptDepartment) ? keptDepartment : '',
-          roleIds: (existing?.roleIds ?? seed.roleIds).filter((roleId) => roleIds.has(roleId)),
-        }
-      })
+      const restored = restoreUserRows(existingById, roleIds, departmentIds)
       writeUsers(restored)
       announceSessionChange()
       return { response: HttpResponse.json({ total: restored.length }), target: '全部用户' }
