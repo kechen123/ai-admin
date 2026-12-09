@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { parsePath, useLocation, useSearchParams } from 'react-router-dom'
 import { applyListQueryUpdate, applyResolvedPage, readListQuery } from '../../app/demoList'
 import type { ListQuery, ListResult } from '../../app/demoList'
 
@@ -60,6 +60,15 @@ export interface DirectoryListOptions<Extra extends Record<string, string>> {
   conditionOverride?: Partial<Extra>
 }
 
+// 路由器先写入地址栏，再提交渲染。筛选更新需要读取地址栏的最新路由。
+function readCurrentRoute() {
+  const { pathname, search, hash } = window.location
+  if (import.meta.env.MODE !== 'pages') return { pathname, search }
+
+  const route = parsePath(hash.slice(1))
+  return { pathname: route.pathname ?? '/', search: route.search ?? '' }
+}
+
 export function useDirectoryList<Row, Extra extends Record<string, string> = {}>(
   key: string,
   fetchList: (query: ListQuery & Extra, signal: AbortSignal) => Promise<ListResult<Row>>,
@@ -86,14 +95,15 @@ export function useDirectoryList<Row, Extra extends Record<string, string> = {}>
 
   useEffect(() => {
     if (holdPageCorrection || resolvedPage === undefined || resolvedPage === query.page) return
-    if (window.location.pathname !== pathname || window.location.search !== search) return
+    const current = readCurrentRoute()
+    if (current.pathname !== pathname || current.search !== search) return
     setParams((current) => applyResolvedPage(current, resolvedPage), { replace: true })
   }, [holdPageCorrection, pathname, query.page, resolvedPage, search, setParams])
 
   function update(patch: Partial<ListQuery> & Partial<Extra>) {
-    if (window.location.pathname !== pathname) return
-    // BrowserRouter 先写入地址栏，再提交渲染，连续操作需要合并到最新地址。
-    const current = new URLSearchParams(window.location.search)
+    const currentRoute = readCurrentRoute()
+    if (currentRoute.pathname !== pathname) return
+    const current = new URLSearchParams(currentRoute.search)
     const next = applyListQueryUpdate(current, patch as Record<string, string | number>, conditions?.defaults)
     if (next.toString() !== current.toString()) setParams(next)
   }

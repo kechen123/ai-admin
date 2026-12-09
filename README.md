@@ -60,6 +60,12 @@ npm run test:e2e:demo # Playwright 先做演示构建，再启动预览服务
 
 如需预览带演示数据的构建，可运行 `npm run build:demo` 和 `npm run preview`。
 
+## GitHub Pages 演示站
+
+在 GitHub 仓库的 **Settings → Pages → Build and deployment** 中，将 **Source** 设为 **GitHub Actions**。推送到默认分支后，`Deploy demo to GitHub Pages` 会构建并发布演示站。首次部署也可以在 **Actions** 中手动运行该工作流，部署任务会显示站点 URL。
+
+Pages 构建使用带 `#/` 的页面地址，支持直接访问和刷新业务页。发布版本可使用上面的演示账号，操作数据保存在访问者自己的浏览器里。
+
 ## 用 AI 接手与开发
 
 在 Codex 中打开仓库，输入 `$ai-admin` 并附上需求或接口契约。Skill 随代码分发，由仓库的 `.agents/skills` 提供。Claude Code 可从 `CLAUDE.md` 进入同一套说明，其他 AI 工具可直接读取 Skill 文件。

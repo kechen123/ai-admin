@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { LocaleProvider } from '@douyinfe/semi-ui-19'
 import zhCN from '@douyinfe/semi-ui-19/lib/es/locale/source/zh_CN'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Button } from '@douyinfe/semi-ui-19'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { ForbiddenPage } from '../pages/ForbiddenPage'
@@ -70,9 +70,11 @@ function AppRoutes() {
   )
 }
 
+const AppRouter = import.meta.env.MODE === 'pages' ? HashRouter : BrowserRouter
+
 export function App() {
   return (
-    <BrowserRouter>
+    <AppRouter>
       <LocaleProvider locale={zhCN}>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
@@ -80,6 +82,6 @@ export function App() {
           </AuthProvider>
         </QueryClientProvider>
       </LocaleProvider>
-    </BrowserRouter>
+    </AppRouter>
   )
 }
