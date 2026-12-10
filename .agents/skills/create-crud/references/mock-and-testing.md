@@ -2,9 +2,9 @@
 
 ## 接入
 
-- 如 [usersApi.ts](../../../../src/pages/users/usersApi.ts) 所示，使用 [apiClient.ts](../../../../src/app/apiClient.ts) 的 `apiRequest`、`sendJson` 和 `listSearchParams`。本项目 Client 会解析 JSON，删除也应返回 JSON。列表返回 `ListResult<T>`，透传查询取消信号；详情 GET `/:id` 返回类型化记录或 404。需要独立查看或完整表单数据时用详情 API，处理加载、失败及切换记录时的旧响应。
-- 参考 [userHandlers.ts](../../../../src/mocks/userHandlers.ts) 和 [productSeed.ts](../../../../src/mocks/productSeed.ts)。每个模块用独立的 [createDemoStore](../../../../src/mocks/demoStore.ts) 命名空间和确定性种子，`demoList` 负责空态/错误场景、筛选后排序与分页。使用 `store.mutate` 包住写入及权威校验，基于最新存储合并 PATCH、仅写允许的字段，使用 `mockError(message, status, field?)` 返回原因。POST `/reset` 恢复本模块种子，由页面的确认操作调用。
-- 将模块 Handler 数组追加到 [handlers.ts](../../../../src/mocks/handlers.ts)。 [useDemoMocking.ts](../../../../src/mocks/useDemoMocking.ts) 与 `DirectoryPage` 确保 MSW 拦截就绪再发请求。业务页面和编辑器只依赖业务 API 和类型。
+- 如 [usersApi.ts](../../../../src/features/users/usersApi.ts) 所示，请求复用 [apiClient.ts](../../../../src/app/api/apiClient.ts)，列表参数复用 [listSearchParams](../../../../src/shared/query/listQuery.ts)。本项目 Client 解析 JSON，删除也应返回 JSON。列表返回 `ListResult<T>` 并透传取消信号，详情 GET `/:id` 返回记录或 404。
+- 参考 [userHandlers.ts](../../../../src/mocks/users/userHandlers.ts) 和 [productSeed.ts](../../../../src/mocks/products/productSeed.ts)。每个模块用独立的 [createDemoStore](../../../../src/mocks/store/demoStore.ts) 命名空间和确定性种子，`demoList` 负责空态/错误场景、筛选后排序与分页。使用 `store.mutate` 包住写入及权威校验，基于最新存储合并 PATCH、仅写允许的字段，使用 `mockError(message, status, field?)` 返回原因。POST `/reset` 恢复本模块种子，由页面的确认操作调用。
+- 将模块 Handler 数组追加到 [handlers.ts](../../../../src/mocks/runtime/handlers.ts)，Handler 共享业务模型。演示数据页面在路由注册表声明 `demoDirectory`，由 [DemoDirectoryPage](../../../../src/mocks/runtime/DemoDirectoryPage.tsx) 等待 MSW 就绪。
 
 ## 验证
 

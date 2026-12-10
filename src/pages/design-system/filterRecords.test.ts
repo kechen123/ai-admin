@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { DemoRecord } from '../../mocks/demoData'
-import { demoRecords } from '../../mocks/demoData'
+import type { DemoRecord } from '@/mocks/design-system/recordContract'
+import { demoRecords } from '@/mocks/design-system/recordSeed'
 import { filterRecords } from './filterRecords'
 
 const sample: DemoRecord[] = demoRecords

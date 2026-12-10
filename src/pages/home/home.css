@@ -1,17 +1,32 @@
+.home-entry-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: start;
+  gap: var(--space-6);
+  max-width: 960px;
+}
+
+.home-entry-groups h2,
+.home-recent h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
 .home-links {
-  max-width: 680px;
-  background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
+  background: var(--color-bg-surface);
 }
 
 .home-link {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-5);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   color: var(--color-text-1);
+  overflow-wrap: anywhere;
   transition: background-color var(--motion-feedback) ease;
 }
 
@@ -30,42 +45,34 @@
 }
 
 .home-link:hover {
-  color: var(--color-text-1);
+  color: var(--color-primary);
   background: var(--color-bg-hover);
 }
 
-.home-link:active {
-  background: var(--color-primary-light);
-}
-
-.home-link__icon {
-  display: grid;
-  width: var(--space-10);
-  height: var(--space-10);
-  place-items: center;
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-  border-radius: var(--radius-lg);
-}
-
-.home-link__icon--neutral {
-  background: var(--color-bg-subtle);
-  color: var(--color-text-2);
-}
-
-.home-link__description {
-  display: block;
-  margin-top: var(--space-1);
-  color: var(--color-text-2);
-}
-
+.home-link__icon,
 .home-link__arrow {
   color: var(--color-text-3);
 }
 
-@media (max-width: 700px) {
-  .home-link {
-    padding: var(--space-3);
-    gap: var(--space-2);
-  }
+.home-recent {
+  margin-bottom: var(--space-6);
+}
+
+.home-recent h2,
+.home-recent__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.home-recent__links a {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg-surface);
+}
+
+.home-recent__links a:hover {
+  background: var(--color-bg-hover);
 }

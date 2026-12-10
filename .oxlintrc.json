@@ -4,5 +4,34 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/shared/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": [{
+          "group": ["@/app/**", "@/features/**", "@/pages/**", "@/mocks/**"],
+          "message": "共享代码不依赖应用、业务页面或演示数据。"
+        }] }]
+      }
+    },
+    {
+      "files": ["src/features/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": [{
+          "group": ["@/mocks/**", "@/pages/**"],
+          "message": "业务模块通过自身 API 获取数据，演示服务由应用路由接入。"
+        }] }]
+      }
+    },
+    {
+      "files": ["src/mocks/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": [{
+          "group": ["@/features/**/*Api", "@/features/**/*Page", "@/pages/**", "@/app/layout/**", "@/app/routing/AppRouter"],
+          "message": "演示 Handler 只共享业务数据契约，不能调用前端请求或页面。"
+        }] }]
+      }
+    }
+  ]
 }

@@ -1,0 +1,13 @@
+/* 数据字典页面专属样式 */
+
+.dict-items__header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-4);
+}
+
+.dict-items__empty {
+  margin: var(--space-6) 0;
+  text-align: center;
+  color: var(--color-text-3);
+}

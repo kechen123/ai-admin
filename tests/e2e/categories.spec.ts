@@ -53,7 +53,7 @@ function interceptedCalls(page: Page) {
 
 test('分类菜单、标题与双栏骨架', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: '分类管理' }).click()
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '分类管理' }).click()
   await expect(page).toHaveTitle('分类管理 · 后台工作台')
   await expect(page.getByRole('heading', { name: '分类管理', exact: true })).toBeVisible()
   const panel = page.getByRole('region', { name: '分类树面板' })
@@ -82,7 +82,7 @@ test('树展开折叠与节点筛选联动，重置保留节点条件', async ({
   await panel.getByRole('button', { name: '展开 办公文具' }).click()
   await expect(tree.getByRole('treeitem', { name: '办公文具' })).toHaveAttribute('aria-expanded', 'true')
 
-  await list.getByRole('button', { name: 'Page 2' }).click()
+  await list.getByRole('button', { name: '第 2 页' }).click()
   await expect(page).toHaveURL(/page=2/)
   await tree.getByRole('treeitem', { name: '书写工具' }).click()
   await expect(page).toHaveURL(/nodeId=category-5/)
@@ -109,7 +109,7 @@ test('树展开折叠与节点筛选联动，重置保留节点条件', async ({
   await expect(page).not.toHaveURL(/nodeId=/)
 
   // 右侧筛选回到第一页
-  await list.getByRole('button', { name: 'Page 2' }).click()
+  await list.getByRole('button', { name: '第 2 页' }).click()
   await expect(page).toHaveURL(/page=2/)
   await keyword.fill('笔')
   await keyword.press('Enter')
@@ -595,12 +595,10 @@ for (const width of [1280, 1440, 1920]) {
 
     const scroll = list.locator('.directory-table__scroll')
     const tableOverflow = await scroll.evaluate((element) => element.scrollWidth - element.clientWidth)
-    if (width >= 1440) expect(tableOverflow).toBeLessThanOrEqual(1)
-    else expect(tableOverflow).toBeGreaterThan(0)
+    expect(tableOverflow).toBeLessThanOrEqual(1)
     if (capture) await page.screenshot({ path: `screenshots/phase3/categories-list-${width}.png`, animations: 'disabled' })
 
-    // 横向滚动后行操作可达：视口断言 + 实际点击
-    await scroll.evaluate((element) => { element.scrollLeft = element.scrollWidth })
+    // 在当前布局直接使用行操作。
     const editRow = list.getByRole('button', { name: '编辑 办公文具' })
     await expect(editRow).toBeVisible()
     const editBox = await editRow.boundingBox()
@@ -612,7 +610,6 @@ for (const width of [1280, 1440, 1920]) {
     await expect(editor).toBeVisible()
     await editor.getByRole('button', { name: '取消' }).click()
     await expect(editor).toBeHidden()
-    await scroll.evaluate((element) => { element.scrollLeft = 0 })
 
     if (capture && width === 1440) {
       await page.getByRole('button', { name: '新增分类' }).click()

@@ -12,11 +12,11 @@
 
 | 入口 | 检查与实现 |
 | --- | --- |
-| `vite.config.ts`、`src/mocks/index.ts` | 确定接口地址。可按部署约定走同源路径和本地开发代理，也可使用后端已配置 CORS 的地址。若同时维护真实与演示模式，明确数据源入口。当前开发模式默认启动 MSW，真实模式需要脱离这条分支，避免同路径被拦截或失败后读取演示数据。浏览器端环境变量只承载可公开配置。 |
-| `src/app/apiClient.ts` | 复用请求和错误处理入口，按契约选择 Cookie 或认证头。当前 Client 附加 `X-Demo-Session`，成功响应统一解析 JSON，`sendJson` 支持 POST/PATCH。真实模式根据已用接口适配这些行为，例如跳过 204 的 JSON 解析，原样传送 `FormData` 并由浏览器生成 multipart 边界，按 GraphQL 的 `data` 与 `errors` 处理响应。 |
-| `src/app/AuthProvider.tsx`、`src/app/session.ts`、`src/app/sessionRestore.ts`、`src/app/authContext.ts`、`src/app/App.tsx`、`src/pages/login/LoginPage.tsx` | 需要授权的真实模式按系统的登录入口接通登录、会话恢复、退出和权限。当前 `plain` 和 `mock-failed` 为静态预览提供访问，真实运行模式使用明确的登录和失败状态。区分 401 与 403。过期后收口会话并清理身份相关查询缓存，前端菜单与按钮权限补充后端鉴权。 |
-| `src/pages/directory/DirectoryList.tsx`、具体业务页 | 保留列表、抽屉等交互。`DirectoryPage` 当前以 `isDemoDataEnabled` 决定展示业务内容还是演示提示。接通真实模式后让目标页面进入实际查询，检查页面和查询 Hook 中的其他 Mock 就绪条件。 |
-| `src/app/navigation.ts`、`src/app/routes.tsx`、`src/app/permissions.ts` | 确认菜单和权限的来源。服务端菜单若参与渲染，映射到前端稳定的 `routeId` 并沿用静态路由注册和权限判断。直达 URL 同样通过路由守卫，菜单元数据只进一步限制可见范围。 |
+| `vite.config.ts`、`src/mocks/runtime/demoRuntime.ts` | 确定接口地址。可按部署约定走同源路径和本地开发代理，也可使用后端已配置 CORS 的地址。若同时维护真实与演示模式，明确数据源入口。当前开发模式默认启动 MSW，真实模式需要脱离这条分支，避免同路径被拦截或失败后读取演示数据。浏览器端环境变量只承载可公开配置。 |
+| `src/app/api/apiClient.ts` | 复用请求和错误处理入口，按契约选择 Cookie 或认证头。当前 Client 附加 `X-Demo-Session`，成功响应统一解析 JSON，`sendJson` 支持 POST/PATCH。真实模式根据已用接口适配这些行为，例如跳过 204 的 JSON 解析，原样传送 `FormData` 并由浏览器生成 multipart 边界，按 GraphQL 的 `data` 与 `errors` 处理响应。 |
+| `src/app/auth/AuthProvider.tsx`、`src/app/auth/session.ts`、`src/app/auth/sessionRestore.ts`、`src/app/auth/authContext.ts`、`src/app/App.tsx`、`src/pages/login/LoginPage.tsx` | 需要授权的真实模式按系统的登录入口接通登录、会话恢复、退出和权限。当前 `plain` 和 `mock-failed` 为静态预览提供访问，真实运行模式使用明确的登录和失败状态。区分 401 与 403。过期后收口会话并清理身份相关查询缓存，前端菜单与按钮权限补充后端鉴权。 |
+| `src/app/routing/AppRouter.tsx`、`src/app/routing/routeRegistry.ts`、`src/shared/directory` | `demoDirectory` 路由项由 `DemoDirectoryPage` 等待演示服务。接通真实接口时调整目标路由的接入方式，业务页继续复用公共列表和表单。 |
+| `src/app/routing/navigation.ts`、`src/app/routing/routeRegistry.ts`、`src/app/auth/permissions.ts` | 确认菜单和权限的来源。服务端菜单若参与渲染，映射到前端稳定的 `routeId` 并沿用静态路由注册和权限判断。直达 URL 同样通过路由守卫，菜单元数据只进一步限制可见范围。 |
 
 根据本次端点和运行环境修改涉及的入口。已接通的项目先复用现有配置、客户端和认证，接入一个模块通常只需业务 API、页面及必要的菜单和权限登记。
 

@@ -74,6 +74,8 @@
   gap: var(--space-6);
 }
 
+.ds-example--gallery { grid-column: 1 / -1; }
+
 .ds-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));

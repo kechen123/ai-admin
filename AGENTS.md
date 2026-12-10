@@ -6,20 +6,16 @@
 
 ```text
 src/
-  app/            应用入口、全局 Provider、路由与菜单、统一 API Client
-  layouts/        后台布局（AdminLayout）、侧栏导航（Sidebar）、侧栏偏好存储（sidebarPreference.ts）
-  pages/
-    home/         示例首页
-    design-system/ 组件示例与示例数据请求（各分区组件随页面维护）
-    users/        用户管理（/users，页面、表单、API）
-    products/     商品管理（/products，页面、表单、API、批量上下架）
-    categories/   分类管理（/categories，树 + 列表、表单、API、层级纯逻辑）
-    system/       角色、部门、菜单、数据字典与操作日志
-    login/        登录与会话反馈
-    directory/    三个业务复用的 CRUD 基础：列表、筛选、抽屉、确认交互与查询 Hook
-    NotFoundPage.tsx  未知路径提示与返回首页入口
+  app/            main.tsx、App.tsx；按职责分为 api、auth、routing、layout、theme
+  features/       页面、表单、业务数据模型、请求和样式，按业务放在同一目录
+    users/        用户管理（/users）
+    products/     商品管理（/products）
+    categories/   分类管理（/categories）
+    system/       角色、部门、菜单、数据字典与操作日志，各有独立目录
+  pages/          首页、登录、设计系统示例与 403 / 404 状态页
+  shared/         通用列表、表单、图片与文件上传、浏览器工具、查询解析、HTTP 错误及纯函数
   styles/         tokens.css（项目变量）、semi-theme.css（Semi 主题映射）、base.css（全局基础样式）
-  mocks/          MSW 浏览器端初始化、业务处理器与种子、演示数据持久化
+  mocks/          runtime 装配 MSW，各业务目录维护处理器与种子，store 提供演示持久化
 docs/             业务模块开发规范（module-development.md）
 tests/e2e/        Playwright 用例
 scripts/          截图验证脚本（capture-screenshots.mjs）
@@ -27,7 +23,10 @@ screenshots/      已跟踪的基线截图与忽略的 local 输出目录
 .agents/skills/   项目接手与真实后端接入、演示 CRUD 开发
 ```
 
-- 不建提前空目录、通用数据层或全局状态仓库；组件示例与所属页面放在一起。
+- 同目录使用相对导入，跨目录入口使用 `@/` 指向 `src/`。直接导入实际文件。
+- `app/routing/routeRegistry.ts` 维护导航元数据，`AppRouter.tsx` 绑定按需加载的页面并处理权限及演示门控。
+- `features` 内的 `*Model.ts` 保存数据契约与业务纯逻辑，`*Api.ts` 发起请求。Mock 处理器复用数据契约；共享组件单独放在 `shared`。`npm run lint` 检查这些导入边界。
+- 目录随真实职责创建，业务状态留在页面和领域 Hook，服务端数据由 TanStack Query 管理。
 - 项目变量只在 `src/styles/tokens.css` 定义；Semi 主题映射只在 `src/styles/semi-theme.css`（挂在 `body` 上，保证挂到 body 的下拉、弹窗、抽屉同样生效）。
 
 ## 技术栈与实际用法
@@ -36,7 +35,7 @@ screenshots/      已跟踪的基线截图与忽略的 local 输出目录
 | --- | --- |
 | React 19 + TypeScript（strict）+ Vite 8 | `tsconfig.app.json` 开启 `strict`；`typecheck` = `tsc -b`（含 app / node / e2e 三个工程） |
 | Semi Design | 使用 **`@douyinfe/semi-ui-19`**（React 19 专用包）。入口 `src/app/main.tsx` **必须最先**导入 `@douyinfe/semi-ui-19/react19-adapter`，再导入其他模块。中文语言包：`@douyinfe/semi-ui-19/lib/es/locale/source/zh_CN`，经 `LocaleProvider` 注入 |
-| React Router 7 | `react-router-dom`（BrowserRouter + Routes）。菜单用 `Link`，按路由匹配结果设置 `aria-current="page"`，支持键盘访问 |
+| React Router 7 | `App.tsx` 使用 `RouterProvider`，常规模式用 `createBrowserRouter`，Pages 构建用 `createHashRouter`。路由通过访问校验后按需加载页面，加载和失败反馈保留工作台外壳。编辑抽屉用 `useBlocker` 保护未保存内容 |
 | TanStack Query 5 | 管理设计系统及用户、商品、分类的演示请求；查询失败支持手动重试，业务数据变更后刷新对应缓存（分类的列表与树共用缓存前缀、不同查询键） |
 | MSW 3 | `src/mocks/`：`setupWorker` + `worker.start({ onUnhandledFrame: 'bypass' })`（注意 v3 选项名为 `onUnhandledFrame`）。`public/mockServiceWorker.js` 由 `npx msw init public --save` 生成，升级 msw 后需重新生成 |
 | Lucide React | 补充导航与操作图标；组件内部图标用 Semi 自带 |
@@ -54,22 +53,24 @@ screenshots/      已跟踪的基线截图与忽略的 local 输出目录
 
 ## 添加页面和菜单
 
-1. 在 `src/pages/<业务>/` 新建页面组件（页面专属示例、样式随页面维护）。
-2. 在 `src/app/routes.tsx` 的 `appRoutes` 登记稳定 `id`、路径、标题、图标、页面元素和所需访问权限。未知路径自动落入 `NotFoundPage`。
-3. 演示侧栏在 `src/mocks/menuSeed.ts` 增加对应 `routeId` 的节点，按需修改 `src/app/permissions.ts` 和 `src/mocks/roleSeed.ts`。导航用菜单数据展示层级，路由使用注册表校验直达访问权限。顶栏和 `document.title` 优先用菜单名称，回退到注册标题。
-4. 可复用布局结构放 `layouts/`，视觉变量在 `styles/tokens.css` 定义并在 `semi-theme.css` 映射到 `--semi-*`。
+1. 在 `src/features/<业务>/` 新建页面组件（页面专属示例、样式随页面维护）。
+2. 在 `src/app/routing/routeRegistry.ts` 登记稳定 `id`、路径、标题、图标及访问权限，并在 `src/app/routing/AppRouter.tsx` 用相同 ID 登记动态页面入口。纯演示列表额外登记 `demoDirectory`。未知路径自动落入 `NotFoundPage`。
+3. 演示侧栏在 `src/mocks/menus/menuSeed.ts` 增加对应 `routeId` 的节点，按需修改 `src/app/auth/permissions.ts` 和 `src/mocks/roles/roleSeed.ts`。导航用菜单数据展示层级，路由使用注册表校验直达访问权限。顶栏和 `document.title` 优先用菜单名称，回退到注册标题。
+4. 可复用工作台布局位于 `src/app/layout/`，视觉变量在 `styles/tokens.css` 定义并在 `semi-theme.css` 映射到 `--semi-*`。
 
-验证新增演示菜单或角色种子时使用新的浏览器上下文。当前浏览器已保存的菜单和角色优先于种子，可在菜单或角色管理页配置已有演示数据。
+首页、侧栏、面包屑、收藏与 `Ctrl+K` / `⌘K` 全局页面搜索共用 `useNavModel` 的可见菜单树。搜索按名称、分组和路由路径匹配。收藏与列表视图按账号存在本机 `localStorage`，最近访问按账号存在当前标签页的 `sessionStorage`。展示收藏与最近访问时与当前可见菜单取交集。验证新增演示菜单或角色种子时使用新的浏览器上下文，已有菜单和角色以浏览器中保存的数据为准。
+
+浅色、深色和跟随系统由 `src/app/theme/themePreference.ts` 统一管理，入口挂载前应用主题，通过 `tokens.css` 和 `semi-theme.css` 覆盖页面与浮层。窄屏展开侧栏时使用遮罩及主要内容区域的 `inert`，支持菜单跳转、点击遮罩和 Esc 关闭。
 
 ## 业务模块开发规范
 
-CRUD 业务模块的目录职责、标准参考实现（用户管理）、公共能力清单、职责划分、测试与接入清单统一维护在 [docs/module-development.md](docs/module-development.md)。新增业务模块按该文档执行：共享 CRUD 只用 `src/pages/directory` 现有能力，业务字段与校验留在 `src/pages/<业务>/` 和 `src/mocks/`，不向共享层加入按实体分支的逻辑。
+CRUD 业务模块的目录职责、用户管理参考实现、公共能力与接入清单见 [业务模块开发规范](docs/module-development.md)。新增模块沿用 `src/shared/directory` 的公共能力，业务字段与校验留在所属模块，Mock Handler 在写入前按契约校验。商品、用户与分类共用个人视图和详情抽屉，参考 [高频列表与详情](docs/module-development.md#高频列表与详情)。
 
 ## 命名规则
 
 - 组件文件 `PascalCase.tsx`；纯逻辑/工具 `camelCase.ts`；测试与源文件同名加 `.test.ts` / e2e 用 `*.spec.ts`。
 - CSS 类名 BEM 风格：块 `admin-shell`、元素 `admin-nav__link`、修饰 `admin-nav__link--active`；页面内类名以页名缩写开头（`ds-` = design-system，`home-`）。
-- localStorage 键必须带项目命名空间：`ai-admin:<kebab-name>`（如 `ai-admin:sidebar-collapsed`），读写容错、失败回退默认值（参考 `src/layouts/sidebarPreference.ts`）。
+- localStorage 键必须带项目命名空间：`ai-admin:<kebab-name>`（如 `ai-admin:sidebar-collapsed`），读写容错、失败回退默认值（参考 `src/app/layout/sidebarPreference.ts`）。
 - E2E 控件定位一律用**可访问名称**（`getByRole(..., { name })`）；表单错误提示用 `.semi-form-field-error-message` 过滤文案（与占位文案区分）。
 
 ## 示例数据边界
@@ -85,8 +86,8 @@ CRUD 业务模块的目录职责、标准参考实现（用户管理）、公共
 - **危险操作**：`type="danger"`（重点删除用 `theme="solid"`），必须配文字说明后果，不做纯图标按钮；确认后只产生演示/业务反馈。
 - **表单标签和错误提示**：标签置于控件上方，必填项在标签内标记；错误提示紧贴对应控件，写明原因与修复方式（如「请输入有效的邮箱地址」）；提交与重置有明确反馈。
 - **列表骨架**：共用页面标题、主操作与内容区间距，页面外层采用平面结构。表格可使用独立描边表面，宽表格仅在容器内横向滚动。
-- **表格行操作**：查看和编辑放行尾，单条删除通过 Modal 二次确认。筛选区提供关键字、状态、搜索和重置。切换查询条件时回到第一页，分页变更期间保持表格高度，避免操作位置跳动。
-- **弹窗与抽屉**：需要确认后继续的短流程用弹窗（`Modal`，确认/取消/关闭 + Esc）；查看或编辑单条记录详情用抽屉（`SideSheet`，开启 Esc 关闭）。打开时焦点进入浮层，关闭后回到触发按钮。
+- **表格操作与反馈**：常用操作应能直接触达，低频操作可放入带文字的「更多」，删除仍通过 Modal 二次确认。筛选和排序改变时返回第一页，分页刷新保留表格内容。列表失败时保留筛选和重试入口，结果总数只在有有效结果时展示。
+- **弹窗与抽屉**：短流程确认用 `Modal`，查看或编辑单条记录用 `SideSheet`。打开时焦点进入浮层，关闭后回到触发控件或可用的回退控件。编辑抽屉在有未保存改动时提示确认关闭、离开或刷新，字段错误保留输入并引导到对应控件。
 - **状态表达**：用可读文字（如「启用 / 停用 / 待审核」标签）表达状态，颜色仅作辅助。
 - **控件尺寸**：常规按钮与表单控件统一默认尺寸（32px）；页面全宽溢出受控，宽表格在自身容器内横向滚动（`.ds-table-wrap` 模式）。
 - **键盘与焦点**：菜单用链接语义；`:focus-visible` 全局焦点环（`base.css`）；收起的侧栏保留图标、名称提示（Tooltip）与焦点样式。
@@ -124,5 +125,7 @@ Phase 2 的 Playwright 布局用例检查 820、1280、1440 和 1920px。在 Pow
 ## 后续阶段约定
 
 - 业务模块只在各自范围内新增页面、路由、样式与测试；不改动 `src/styles` 的既有变量语义、不绕过 `appRoutes` 配置。
-- 当前演示业务由 MSW 提供。接入真实后端时按 [后端接入指南](.agents/skills/ai-admin/references/backend-integration.md) 核对运行模式、请求、会话和页面入口，沿用布局与主题。新增全局能力放在 `app/` 的 Provider 层。
+- 2026-12-10 本地普通构建已启用路由拆包。按构建清单统计入口及静态依赖，gzip 后初始 JS 从约 619 kB 降到 390 kB，CSS 从 62 kB 降到 50 kB。这里记录构建产物大小，真实用户首屏与回访耗时仍需在部署环境测量。
+- 商品、用户、分类和五个系统管理主列表共用结果工具栏、分页、个人视图与列表反馈。商品、用户和分类提供可经 URL 直达的详情。商品编辑抽屉用于演示组合表单和本地图片处理，见 [商品组合表单](docs/module-development.md#商品组合表单)。
+- 当前演示业务由 MSW 提供。实际登录和服务端鉴权、文件上传、批量导入导出及异步任务处理依赖目标系统的接口契约与测试环境。接入时按 [后端接入指南](.agents/skills/ai-admin/references/backend-integration.md) 核对运行模式、请求、会话和页面入口。新增全局能力放在 `app/` 的 Provider 层。
 - 提交前必须通过：`npm run typecheck && npm run lint && npm run test && npm run test:e2e`，涉及构建行为时补跑 `npm run build` / `npm run test:e2e:demo`。

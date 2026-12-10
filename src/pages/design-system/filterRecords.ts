@@ -1,4 +1,4 @@
-import type { DemoRecord, DemoRecordStatus } from '../../mocks/demoData'
+import type { DemoRecord, DemoRecordStatus } from '@/mocks/design-system/recordContract'
 
 export interface DemoRecordFilters {
   keyword: string

@@ -16,8 +16,11 @@ test('上传支持键盘选文件、移除、拖拽和校验', async ({ page }) 
   await expect(upload.getByRole('status')).toHaveText('已读取 coffee-on-white.jpg')
   const fileList = upload.getByRole('list', { name: 'file list' })
   const file = fileList.getByRole('listitem').filter({ hasText: 'coffee-on-white.jpg' })
-  await file.getByRole('button', { name: /close|删除|移除/i }).click()
+  await expect(file.getByText(/\d+(?:\.\d+)? KB/)).toBeVisible()
+  await expect(file.getByText('已读取', { exact: true })).toBeVisible()
+  await file.getByRole('button', { name: '移除 coffee-on-white.jpg' }).click()
   await expect(file).toHaveCount(0)
+  await expect(trigger).toBeFocused()
 
   const dataTransfer = await page.evaluateHandle(() => {
     const transfer = new DataTransfer()
@@ -39,6 +42,34 @@ test('上传支持键盘选文件、移除、拖拽和校验', async ({ page }) 
     name: 'large.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
   })
   await expect(upload.getByText('文件超过 5 MB，请缩小后重试。')).toBeVisible()
+  await upload.getByRole('button', { name: '清空', exact: true }).press('Space')
+  await expect(fileList).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
+
+test('方形图片上传支持拖放、预览和撤回', async ({ page }) => {
+  const upload = page.getByRole('group', { name: '图片上传', exact: true })
+  const tile = upload.getByRole('button', { name: '选择图片', exact: true })
+  const box = await tile.boundingBox()
+  expect(box?.width).toBe(180)
+  expect(box?.height).toBe(180)
+  const dataTransfer = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer()
+    const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP+kAAAAASUVORK5CYII='),
+      (byte) => byte.charCodeAt(0))
+    transfer.items.add(new File([png], '示例图片.png', { type: 'image/png' }))
+    return transfer
+  })
+  try {
+    await tile.dispatchEvent('drop', { dataTransfer })
+    await expect(upload.getByRole('img', { name: '示例图片缩略图' })).toBeVisible()
+    await upload.getByRole('button', { name: '查看大图' }).click()
+    await expect(upload.getByRole('img', { name: '示例图片大图' })).toBeVisible()
+    await upload.getByRole('button', { name: '移除图片' }).click()
+    await expect(tile).toBeFocused()
+  } finally {
+    await dataTransfer.dispose()
+  }
 })
 
 test('图片示例可放大、切换、关闭并显示加载失败占位', async ({ page }) => {

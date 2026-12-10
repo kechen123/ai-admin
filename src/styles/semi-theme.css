@@ -143,3 +143,24 @@ body .semi-tag-cyan-light {
   background-color: var(--color-info-bg);
   color: var(--color-info);
 }
+
+body[theme-mode='dark'] {
+  --semi-color-bg-1: var(--color-bg-surface);
+  --semi-color-bg-2: var(--color-bg-surface);
+  --semi-color-bg-3: var(--color-bg-subtle);
+  --semi-color-bg-4: var(--color-bg-hover);
+  --semi-color-fill-1: var(--color-bg-hover);
+  --semi-color-fill-2: var(--color-bg-neutral);
+}
+
+body[theme-mode='dark'] :is(.semi-button-primary.semi-button-solid, .semi-checkbox-inner) {
+  --semi-color-primary: var(--color-action-primary);
+  --semi-color-primary-hover: var(--color-action-primary-hover);
+  --semi-color-primary-active: var(--color-action-primary-active);
+}
+
+body[theme-mode='dark'] .semi-button-danger.semi-button-solid {
+  --semi-color-danger: var(--color-action-danger);
+  --semi-color-danger-hover: var(--color-action-danger-hover);
+  --semi-color-danger-active: var(--color-action-danger-active);
+}

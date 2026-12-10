@@ -35,7 +35,7 @@ async function demoLogin(page) {
   await page.getByRole('button', { name: '登录', exact: true }).waitFor()
   await page.getByRole('button', { name: /管理员/ }).click()
   await page.getByRole('button', { name: '登录', exact: true }).click()
-  await page.getByRole('button', { name: '退出' }).waitFor()
+  await page.getByRole('button', { name: '账号菜单' }).waitFor()
 }
 
 /**

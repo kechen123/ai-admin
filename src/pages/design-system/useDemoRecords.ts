@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { apiRequest } from '../../app/apiClient'
-import type { DemoRecord, DemoScenario } from '../../mocks/demoData'
-import { demoRecordsUrl } from '../../mocks/demoData'
+import { apiRequest } from '@/app/api/apiClient'
+import type { DemoRecord, DemoScenario } from '@/mocks/design-system/recordContract'
+import { demoRecordsUrl } from '@/mocks/design-system/recordContract'
 
 async function fetchDemoRecords(scenario: DemoScenario): Promise<DemoRecord[]> {
   const data = await apiRequest<{ records: DemoRecord[] }>(`${demoRecordsUrl}?scenario=${scenario}`)

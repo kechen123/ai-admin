@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { Banner, Image, ImagePreview, Upload } from '@douyinfe/semi-ui-19'
-import type { customRequestArgs } from '@douyinfe/semi-ui-19/lib/es/upload'
-import { ImageOff, UploadCloud, X } from 'lucide-react'
+import { Image, ImagePreview } from '@douyinfe/semi-ui-19'
+import { ImageOff, X } from 'lucide-react'
+import { FileUpload } from '@/shared/uploads/FileUpload'
+import type { FileUploadRequest } from '@/shared/uploads/FileUpload'
+import { ImageUpload } from '@/shared/uploads/ImageUpload'
 import coffeeOnWhite from './assets/coffee-on-white.jpg'
 import coffeeAndPencil from './assets/coffee-and-pencil.jpg'
 
-const acceptedTypes = 'image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf'
+const imageTypes = ['image/jpeg', 'image/png', 'image/webp']
+const fileTypes = [...imageTypes, 'application/pdf', '.jpg', '.jpeg', '.png', '.webp', '.pdf'].join(',')
 const maxFileSizeKB = 5 * 1024
 
 const gallery = [
@@ -24,22 +27,38 @@ function focusPreviewClose(button: HTMLButtonElement | null) {
   }
 }
 
-function readLocalFile({ fileInstance, onProgress, onSuccess, onError }: customRequestArgs) {
-  const reader = new FileReader()
-  reader.onprogress = ({ loaded, total }) => {
-    if (total > 0) onProgress({ loaded, total })
-  }
-  reader.onload = () => onSuccess({ local: true })
-  reader.onerror = () => onError({ status: 422 })
-  reader.readAsArrayBuffer(fileInstance)
+function readDemoFile(file: File, signal: AbortSignal, mode: 'readAsArrayBuffer' | 'readAsDataURL',
+  onProgress?: FileUploadRequest['onProgress']) {
+  return new Promise<FileReader['result']>((resolve, reject) => {
+    if (signal.aborted) { reject(signal.reason); return }
+    const reader = new FileReader()
+    const abort = () => reader.abort()
+    signal.addEventListener('abort', abort, { once: true })
+    reader.onloadend = () => signal.removeEventListener('abort', abort)
+    reader.onprogress = ({ loaded, total }) => onProgress?.(loaded, total)
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('文件读取失败，请重试。'))
+    reader.onabort = () => reject(signal.reason)
+    reader[mode](file)
+  })
+}
+
+async function readLocalAttachment(file: File, { signal, onProgress }: FileUploadRequest) {
+  await readDemoFile(file, signal, 'readAsArrayBuffer', onProgress)
+}
+
+async function readLocalImage(file: File, signal: AbortSignal) {
+  if (!imageTypes.includes(file.type)) throw new Error('请选择 JPG、PNG 或 WebP 图片。')
+  if (file.size > maxFileSizeKB * 1024) throw new Error('图片超过 5 MB，请缩小后重试。')
+  const source = await readDemoFile(file, signal, 'readAsDataURL')
+  if (typeof source !== 'string') throw new Error('无法读取这张图片，请重新选择。')
+  return source
 }
 
 export function MediaSection() {
-  const [uploadError, setUploadError] = useState<string | null>(null)
-  const [loadedFile, setLoadedFile] = useState('')
+  const [image, setImage] = useState('')
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
   const previewOpener = useRef<HTMLButtonElement>(null)
-  const uploadRef = useRef<Upload>(null)
   const previewOpen = previewIndex !== null
   // 两张示例图都是 600 × 400，预览初次挂载时为边缘翻页控件留出空间。
   const initialZoom = Math.min(1, (window.innerWidth - 80) / 600, (window.innerHeight - 120) / 400)
@@ -66,47 +85,19 @@ export function MediaSection() {
     <section className="ds-section ds-section--wide" aria-labelledby="ds-media-title">
       <h2 className="ds-section__title" id="ds-media-title">上传与图片</h2>
       <div className="ds-media-grid">
-        <div className="ds-example" role="group" aria-labelledby="ds-upload-title">
-          <h3 className="ds-example__title" id="ds-upload-title">文件上传</h3>
-          <div onKeyDown={(event) => {
-            if (!(event.target instanceof HTMLElement) || !event.target.classList.contains('semi-upload-drag-area')) return
-            if (event.key !== 'Enter' && event.key !== ' ') return
-            event.preventDefault()
-            uploadRef.current?.openFileDialog()
-          }}>
-            <Upload
-              ref={uploadRef}
-              action=""
-              customRequest={readLocalFile}
-              draggable
-              multiple
-              limit={3}
-              showClear
-              fileName="demo-attachments"
-              accept={acceptedTypes}
-              maxSize={maxFileSizeKB}
-              dragIcon={<UploadCloud size={24} aria-hidden="true" />}
-              dragMainText="点击选择或拖拽文件"
-              dragSubText="JPG、PNG、WebP、PDF。每个文件最大 5 MB，最多 3 个。"
-              onOpenFileDialog={() => setUploadError(null)}
-              onDrop={() => setUploadError(null)}
-              onAcceptInvalid={() => setUploadError('文件格式不支持，请选择 JPG、PNG、WebP 或 PDF。')}
-              onSizeError={() => setUploadError('文件超过 5 MB，请缩小后重试。')}
-              onExceed={() => setUploadError('最多添加 3 个文件，请移除文件后重试。')}
-              onError={() => setUploadError('文件读取失败，请重新选择。')}
-              onSuccess={(_response, file) => setLoadedFile(file.name)}
-              onRemove={() => setLoadedFile('')}
-              onClear={() => {
-                setLoadedFile('')
-                setUploadError(null)
-              }}
-            />
-          </div>
-          {uploadError ? <Banner type="danger" description={uploadError} closeIcon={null} /> : null}
-          <p className="ds-example__hint" role="status">{loadedFile ? `已读取 ${loadedFile}` : '示例在当前页面读取文件。'}</p>
+        <div className="ds-example" role="group" aria-labelledby="ds-image-upload-title">
+          <h3 className="ds-example__title" id="ds-image-upload-title">图片上传</h3>
+          <ImageUpload label="示例图片" accept={imageTypes.join(',')} value={image} onChange={setImage}
+            hint="可拖入 1 张 JPG、PNG 或 WebP，最大 5 MB。" prepareImage={readLocalImage} />
         </div>
 
-        <div className="ds-example" role="group" aria-labelledby="ds-gallery-title">
+        <div className="ds-example" role="group" aria-labelledby="ds-upload-title">
+          <h3 className="ds-example__title" id="ds-upload-title">文件上传</h3>
+          <FileUpload accept={fileTypes} typesLabel="JPG、PNG、WebP 或 PDF" maxSizeKB={maxFileSizeKB} limit={3}
+            uploadFile={readLocalAttachment} successText="已读取" emptyText="示例在当前页面读取文件。" />
+        </div>
+
+        <div className="ds-example ds-example--gallery" role="group" aria-labelledby="ds-gallery-title">
           <h3 className="ds-example__title" id="ds-gallery-title">图片预览</h3>
           <div className="ds-gallery">
             {gallery.map(({ src, alt }, index) => (

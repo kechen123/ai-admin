@@ -3,6 +3,7 @@
  * 颜色、排版、间距、圆角、布局尺寸均以此为准；组件与页面只引用变量，不写魔法值。
  */
 :root {
+  color-scheme: light;
   /* 品牌主色（蓝色）与主色衍生 */
   --color-primary: #2654c7;
   --color-primary-hover: #2046aa;
@@ -28,10 +29,10 @@
   --color-info-bg: #e0f3f8;
 
   /* 中性背景与分割线 */
-  --color-bg-page: #ffffff;
+  --color-bg-page: #f6f8fc;
   --color-bg-surface: #ffffff;
-  --color-bg-nav: #f3f7ff;
-  --color-bg-subtle: #ecf3ff;
+  --color-bg-nav: #f1f4f9;
+  --color-bg-subtle: #eef2f8;
   --color-bg-hover: #f3f8ff;
   --color-bg-neutral: #e9eef6;
   --color-border: #cfdcf0;
@@ -81,6 +82,7 @@
   --topbar-height: 50px;
   --content-margin: clamp(var(--space-3), 2.2vw, var(--space-10));
   --control-height: 32px;
+  --upload-image-size: 180px;
   --nav-item-height: 36px;
   --page-max-width: 1520px;
 
@@ -88,4 +90,51 @@
   --color-shadow: rgb(29 41 57 / 12%);
   --color-overlay: rgb(29 41 57 / 34%);
   --shadow-overlay: 0 8px 24px var(--color-shadow);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: #a6beff;
+  --color-primary-hover: #c1d2ff;
+  --color-primary-active: #d4e0ff;
+  --color-primary-disabled: #62739b;
+  --color-primary-light: #263962;
+  --color-primary-light-hover: #304779;
+  --color-primary-light-active: #3b558a;
+  --color-focus: #9db9ff;
+
+  --color-danger: #ffadb3;
+  --color-danger-hover: #ffbdc2;
+  --color-danger-active: #ffd0d4;
+  --color-danger-bg: #432631;
+  --color-danger-bg-hover: #54303b;
+  --color-danger-bg-active: #653a45;
+  --color-warning: #f5cd85;
+  --color-warning-bg: #3e321d;
+  --color-success: #96deb7;
+  --color-success-bg: #1e392f;
+  --color-info: #91d7ec;
+  --color-info-bg: #1c3542;
+
+  --color-bg-page: #111725;
+  --color-bg-surface: #192233;
+  --color-bg-nav: #151d2d;
+  --color-bg-subtle: #222e43;
+  --color-bg-hover: #25324a;
+  --color-bg-neutral: #2b384e;
+  --color-border: #34425c;
+  --color-border-strong: #7485a4;
+
+  --color-text-1: #edf2ff;
+  --color-text-2: #c2cde4;
+  --color-text-3: #a6b6d3;
+  --color-action-primary: #2a58c4;
+  --color-action-primary-hover: #3461c8;
+  --color-action-primary-active: #244997;
+  --color-action-danger: #a53749;
+  --color-action-danger-hover: #b63f52;
+  --color-action-danger-active: #87283a;
+
+  --color-shadow: rgb(0 0 0 / 32%);
+  --color-overlay: rgb(7 12 22 / 68%);
 }

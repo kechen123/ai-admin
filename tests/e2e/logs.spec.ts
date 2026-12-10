@@ -78,7 +78,7 @@ test('并行写入不丢记录，分页与详情抽屉可用', async ({ page }) 
   expect(expected).toBeGreaterThanOrEqual(16)
   await expect(list.getByText(`共 ${expected} 条记录`)).toBeVisible()
 
-  await list.getByRole('button', { name: 'Page 2' }).click()
+  await list.getByRole('button', { name: '第 2 页' }).click()
   await expect(list.getByRole('row')).toHaveCount(expected - 10 + 1)
 
   await list.getByRole('button', { name: /^查看日志详情 / }).first().click()

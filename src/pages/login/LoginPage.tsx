@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Banner, Button, Form } from '@douyinfe/semi-ui-19'
 import type { FormApi } from '@douyinfe/semi-ui-19/lib/es/form'
+import { Eye, EyeOff } from 'lucide-react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { useAuth } from '../../app/authContext'
-import { sanitizeRedirect } from '../../app/session'
-import { isDemoDataEnabled } from '../../mocks'
-import { demoAccounts } from '../../mocks/authAccounts'
+import { useAuth } from '@/app/auth/authContext'
+import { sanitizeRedirect } from '@/app/auth/session'
+import { isDemoDataEnabled } from '@/mocks/runtime/demoRuntime'
+import { demoAccounts } from '@/mocks/auth/authAccounts'
 import './login.css'
 
 interface LoginValues {
@@ -23,6 +24,7 @@ export function LoginPage() {
   const formRef = useRef<FormApi<LoginValues>>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [revealed, setRevealed] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
 
   useEffect(() => {
@@ -110,7 +112,11 @@ export function LoginPage() {
               autoComplete="username" showClear
               rules={[{ required: true, message: '请输入演示账号。' }]} />
             <Form.Input field="password" label="密码" placeholder="请输入密码"
-              mode="password" autoComplete="current-password"
+              type={revealed ? 'text' : 'password'} autoComplete="current-password"
+              suffix={<Button theme="borderless" type="tertiary" size="small" disabled={submitting}
+                aria-label={revealed ? '隐藏密码' : '显示密码'} aria-pressed={revealed}
+                icon={revealed ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                onClick={() => setRevealed((previous) => !previous)} />}
               rules={[{ required: true, message: '请输入密码。' }]} />
             <Button className="login-card__submit" type="primary" theme="solid" htmlType="submit"
               form={formId} loading={submitting} disabled={submitting}>登录</Button>

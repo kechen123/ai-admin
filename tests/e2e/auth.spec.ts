@@ -36,7 +36,8 @@ test('退出后回到登录页，未登录访问站内地址会再次跳转', as
   await demoLogin(page, 'admin')
   await page.goto('/users')
   await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
-  await page.getByRole('button', { name: '退出' }).click()
+  await page.getByRole('button', { name: '账号菜单' }).click()
+  await page.getByRole('menuitem', { name: '退出', exact: true }).click()
   await expect(page).toHaveURL(/\/login\?redirect=/)
   await page.goto('/users')
   await expect(page).toHaveURL(/\/login/)
@@ -50,7 +51,7 @@ test('刷新后从 Mock 恢复会话，顶栏显示当前账号', async ({ page 
   await page.reload()
   await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
   await expect(page.locator('.admin-topbar__user')).toHaveText('陈若宁')
-  await expect(page.getByRole('button', { name: '退出' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '账号菜单' })).toBeVisible()
 })
 
 test('会话过期后恢复被拒，提示重新登录', async ({ page }) => {

@@ -27,6 +27,11 @@ test('三种身份的侧栏与首页快捷入口按权限收口', async ({ page 
   await expect(nav(page).getByRole('link', { name: '用户管理' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: '查看用户管理' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: '查看设计系统' })).toBeVisible()
+  await page.getByRole('link', { name: '查看商品管理', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '商品管理' })).toBeVisible()
+  await nav(page).getByRole('link', { name: '首页' }).click()
+  await expect(page.getByRole('link', { name: '继续访问商品管理' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '查看分类管理', exact: true })).toBeVisible()
 })
 
 test('直接访问越权页面得到 403 反馈，业务页面不挂载', async ({ page }) => {

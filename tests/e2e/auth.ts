@@ -69,7 +69,7 @@ export async function apiFetch(
   init?: { method?: string; body?: unknown },
 ): Promise<{ status: number; body: (Record<string, unknown> & { message?: string }) | null }> {
   await Promise.race([
-    page.getByRole('button', { name: '退出' }).waitFor({ timeout: 15_000 }),
+    page.getByRole('button', { name: '账号菜单' }).waitFor({ timeout: 15_000 }),
     page.getByRole('button', { name: '登录', exact: true }).waitFor({ timeout: 15_000 }),
   ])
   return page.evaluate(async ({ input, init }) => {
