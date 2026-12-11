@@ -50,7 +50,7 @@ test('行操作、批量工具栏与恢复入口按权限收口', async ({ page 
   await expect(page.getByRole('button', { name: '新增用户' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^编辑 / })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^删除 / })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: '恢复演示数据' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^更多操作 |^更多用户操作$/ })).toHaveCount(0)
   await expect(page.getByRole('region', { name: '用户列表' })).toBeVisible()
 
   await page.goto('/products')

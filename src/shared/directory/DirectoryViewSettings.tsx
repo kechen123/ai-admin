@@ -1,20 +1,44 @@
 import { useRef, useState } from 'react'
-import { Button, Checkbox, Input, Modal } from '@douyinfe/semi-ui-19'
-import { LayoutList } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Button, Checkbox, Dropdown, Input, Modal } from '@douyinfe/semi-ui-19'
+import { ChevronDown, Columns3, LayoutList } from 'lucide-react'
 import type { DirectoryView, ViewColumns, useDirectoryPreferences } from './directoryViewPreference'
+import { preventDuplicateMenuActivation } from './directoryFocus'
 
-export function DirectoryViewSettings({ entity, columns, preferences, getCurrentQuery, onApply }: {
+export function DirectoryViewSettings({ entity, columns, preferences, getCurrentQuery, onApply, toolbar = false, afterSwitch }: {
   entity: string
   columns: ViewColumns
   preferences: ReturnType<typeof useDirectoryPreferences>
   getCurrentQuery: () => string
   onApply: (view: DirectoryView) => void
+  toolbar?: boolean
+  afterSwitch?: ReactNode
 }) {
   const trigger = useRef<HTMLSpanElement>(null)
+  const columnTrigger = useRef<HTMLSpanElement>(null)
   const { hidden, compact, views, update } = preferences
-  const [visible, setVisible] = useState(false)
+  const [dialog, setDialog] = useState<{ kind: 'views' | 'columns'; visible: boolean }>({ kind: 'views', visible: false })
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
+  const currentQuery = toolbar ? getCurrentQuery() : undefined
+  const currentView = toolbar ? views.find((view) => view.query === currentQuery
+    && view.compact === compact && view.hidden.length === hidden.length
+    && view.hidden.every((column) => hidden.includes(column))) : undefined
+
+  function open(which: 'views' | 'columns') {
+    setDialog({ kind: which, visible: true })
+  }
+
+  function close() {
+    setDialog((current) => ({ ...current, visible: false }))
+  }
+
+  function apply(view: DirectoryView) {
+    update((current) => ({ ...current, hidden: view.hidden, compact: view.compact }))
+    onApply(view)
+    if (dialog.visible) close()
+    else trigger.current?.querySelector('button')?.focus({ preventScroll: true })
+  }
 
   function toggleColumn(column: string) {
     update((current) => ({
@@ -43,14 +67,45 @@ export function DirectoryViewSettings({ entity, columns, preferences, getCurrent
 
   return (
     <>
-      <span ref={trigger}><Button type="tertiary" theme="borderless" icon={<LayoutList size={16} aria-hidden="true" />}
-        onClick={() => setVisible(true)}>视图设置</Button></span>
-      <Modal className="directory-views" title={`${entity}视图设置`} visible={visible} width="min(480px, calc(100vw - 24px))" footer={null}
-        onCancel={() => setVisible(false)} afterClose={() => {
+      <span ref={trigger} className={toolbar ? 'directory-views__switch' : undefined}>
+        {toolbar ? (
+          <Dropdown trigger="click" position="bottomRight" clickToHide render={
+            <Dropdown.Menu className="directory-views__menu">
+              <Dropdown.Item onKeyDown={preventDuplicateMenuActivation}
+                onClick={() => apply({ name: '', query: '', hidden: [], compact: false })}>默认视图</Dropdown.Item>
+              {views.map((view) => (
+                <Dropdown.Item key={view.name} active={view === currentView}
+                  onKeyDown={preventDuplicateMenuActivation}
+                  onClick={() => apply(view)}><span className="directory-views__option-name">{view.name}</span></Dropdown.Item>
+              ))}
+              <Dropdown.Divider />
+              <Dropdown.Item onKeyDown={preventDuplicateMenuActivation} onClick={() => open('views')}>保存或管理视图</Dropdown.Item>
+            </Dropdown.Menu>
+          }>
+            <Button type="tertiary" theme="outline" aria-label="个人视图" icon={<LayoutList size={16} aria-hidden="true" />}
+              onKeyDown={preventDuplicateMenuActivation}>
+              <span className="directory-views__switch-name" title={currentView?.name}>{currentView?.name ?? '个人视图'}</span>
+              <ChevronDown size={14} aria-hidden="true" />
+            </Button>
+          </Dropdown>
+        ) : (
+          <Button type="tertiary" theme="borderless" icon={<LayoutList size={16} aria-hidden="true" />}
+            onClick={() => open('views')}>视图设置</Button>
+        )}
+      </span>
+      {afterSwitch}
+      {toolbar ? <span ref={columnTrigger}><Button type="tertiary" theme="outline" icon={<Columns3 size={16} aria-hidden="true" />}
+        onClick={() => open('columns')}>列设置</Button></span> : null}
+      <Modal className="directory-views" title={dialog.kind === 'columns' ? `${entity}列设置` : `${entity}视图设置`}
+        visible={dialog.visible} width="min(480px, calc(100vw - 24px))" footer={null}
+        onCancel={close} afterClose={() => {
           setName('')
           setMessage('')
-          trigger.current?.querySelector('button')?.focus({ preventScroll: true })
+          const source = dialog.kind === 'columns' ? columnTrigger.current : trigger.current
+          const button = source?.querySelector('button')
+          button?.focus({ preventScroll: true })
         }}>
+        {!toolbar || dialog.kind === 'columns' ? <>
         <fieldset className="directory-views__columns">
           <legend>显示列</legend>
           {Object.entries(columns).map(([key, label]) => (
@@ -59,16 +114,15 @@ export function DirectoryViewSettings({ entity, columns, preferences, getCurrent
         </fieldset>
         <p className="directory-views__hint">窗口较窄时优先显示主要列。</p>
         <Checkbox checked={compact} onChange={() => update((current) => ({ ...current, compact: !current.compact }))}>紧凑行高</Checkbox>
+        </> : null}
+        {dialog.kind === 'views' ? <>
         <section className="directory-views__saved" aria-label="已保存视图">
           <h3>已保存视图</h3>
           {views.length ? <ul>
             {views.map((view) => (
               <li key={view.name}>
-                <Button theme="borderless" aria-label={`应用视图 ${view.name}`} onClick={() => {
-                  update((current) => ({ ...current, hidden: view.hidden, compact: view.compact }))
-                  onApply(view)
-                  setVisible(false)
-                }}>{view.name}</Button>
+                {toolbar ? <span>{view.name}</span> :
+                  <Button theme="borderless" aria-label={`应用视图 ${view.name}`} onClick={() => apply(view)}>{view.name}</Button>}
                 <Button theme="borderless" type="tertiary" aria-label={`移除视图 ${view.name}`} onClick={() => {
                   update((current) => ({
                     ...current, views: current.views.filter((item) => item.name !== view.name),
@@ -88,6 +142,7 @@ export function DirectoryViewSettings({ entity, columns, preferences, getCurrent
           <Button type="primary" theme="solid" htmlType="submit">保存视图</Button>
         </form>
         {message ? <p className="directory-views__feedback" role="status">{message}</p> : null}
+        </> : null}
       </Modal>
     </>
   )

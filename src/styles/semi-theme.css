@@ -3,7 +3,8 @@
  * Semi 组件样式引用 --semi-color-* 变量；这里把它们映射到项目变量。
  * 挂载在 body 上，保证下拉菜单、弹窗、抽屉等挂到 body 的浮层同样生效。
  */
-html body {
+html body,
+html body[theme-mode='dark'] {
   /* 主色 */
   --semi-color-primary: var(--color-primary);
   --semi-color-primary-hover: var(--color-primary-hover);
@@ -93,6 +94,19 @@ body .semi-button:focus-visible {
   outline-offset: 1px;
 }
 
+body .semi-button:not(.semi-button-size-small, .semi-button-size-large),
+body .semi-input-wrapper-default,
+body .semi-select:not(.semi-select-small, .semi-select-large),
+body .semi-tree-select:not(.semi-tree-select-small, .semi-tree-select-large),
+body .semi-cascader:not(.semi-cascader-small, .semi-cascader-large),
+body .semi-datepicker-range-input:not(.semi-datepicker-range-input-small, .semi-datepicker-range-input-large) {
+  min-height: var(--control-height);
+}
+
+body .semi-table-tbody > .semi-table-row > .semi-table-row-cell {
+  border-bottom-color: var(--color-border-row);
+}
+
 body .semi-sidesheet-inner {
   background: var(--color-bg-surface);
 }
@@ -144,7 +158,7 @@ body .semi-tag-cyan-light {
   color: var(--color-info);
 }
 
-body[theme-mode='dark'] {
+html body[theme-mode='dark'] {
   --semi-color-bg-1: var(--color-bg-surface);
   --semi-color-bg-2: var(--color-bg-surface);
   --semi-color-bg-3: var(--color-bg-subtle);
@@ -153,10 +167,17 @@ body[theme-mode='dark'] {
   --semi-color-fill-2: var(--color-bg-neutral);
 }
 
-body[theme-mode='dark'] :is(.semi-button-primary.semi-button-solid, .semi-checkbox-inner) {
-  --semi-color-primary: var(--color-action-primary);
-  --semi-color-primary-hover: var(--color-action-primary-hover);
-  --semi-color-primary-active: var(--color-action-primary-active);
+body .semi-button-primary.semi-button-solid:not(.semi-button-disabled) {
+  color: var(--color-on-primary);
+}
+
+body .semi-checkbox:not(.semi-checkbox-disabled) :is(.semi-checkbox-inner-checked, .semi-checkbox-inner-indeterminate) .semi-checkbox-inner-display,
+body .semi-checkbox.semi-checkbox-indeterminate:not(.semi-checkbox-disabled) .semi-checkbox-inner-display {
+  --semi-color-white: var(--color-on-primary);
+}
+
+body .semi-button-danger.semi-button-solid:not(.semi-button-disabled) {
+  color: var(--color-on-danger);
 }
 
 body[theme-mode='dark'] .semi-button-danger.semi-button-solid {

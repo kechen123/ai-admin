@@ -11,12 +11,11 @@ import { useDirectoryEditor } from '@/shared/directory/useDirectoryEditor'
 import { DirectoryDate, DirectoryStatus } from '@/shared/directory/DirectoryCells'
 import { DirectoryEmpty, DirectoryTable } from '@/shared/directory/DirectoryTable'
 import { DirectoryFilterBar } from '@/shared/directory/DirectoryFilters'
-import { DirectoryHeader } from '@/shared/directory/DirectoryHeader'
 import { RowActions } from '@/shared/directory/DirectoryRowActions'
+import { DirectoryListActions } from '@/shared/directory/DirectoryListActions'
 import { useDirectoryList } from '@/shared/directory/useDirectoryList'
 import { ProductEditor } from './ProductEditor'
 import { ProductDetails } from './ProductDetails'
-import { DirectoryViewSettings } from '@/shared/directory/DirectoryViewSettings'
 import { DirectorySortSelect } from '@/shared/directory/DirectorySortSelect'
 import { useDirectoryWidth } from '@/shared/directory/useDirectoryWidth'
 import { useRecordLocation } from '@/shared/directory/useRecordLocation'
@@ -45,7 +44,7 @@ function StockCell({ stock }: { stock: number }) {
   return (
     <span className="products-table__stock directory-table__number">
       <span className="products-table__value" title={String(stock)}>{stock}</span>
-      {warning}
+      <span className="products-table__stock-state">{warning}</span>
     </span>
   )
 }
@@ -65,6 +64,7 @@ export function ProductsPage() {
   const queryKey = JSON.stringify(query)
   if (selection && selection.queryKey !== queryKey) setSelection(undefined)
   const compact = tableWidth > 0 && tableWidth < 920
+  const wide = tableWidth >= 1440
   const showStock = !compact || tableWidth >= 480
   const filtered = Boolean(query.keyword || query.status !== 'all' || query.category !== 'all')
   const canEdit = can('products:update')
@@ -115,6 +115,19 @@ export function ProductsPage() {
     })
   }
 
+  function confirmReset(button: HTMLElement) {
+    confirmation.ask(button, {
+      title: '恢复商品演示数据', label: '恢复', danger: true,
+      description: '恢复后，当前浏览器中的商品演示数据将还原为初始记录。',
+      run: async () => {
+        await resetProducts()
+        setSelection(undefined)
+        await updateData()
+        return '已恢复商品演示数据'
+      },
+    })
+  }
+
   const columns: ColumnProps<ManagedProduct>[] = [
     { title: '商品名称', dataIndex: 'name', render: (name: string, product: ManagedProduct) => (
       <div className="products-table__identity">
@@ -123,32 +136,31 @@ export function ProductsPage() {
         </span> : null}
         <div className="products-table__name">
           <Link {...detail.link(product.id, name)}>{name}</Link>
-          {compact && !hidden.includes('sku') ? <span>{product.sku}</span> : null}
+          {hidden.includes('sku') ? null : <span>{product.sku}</span>}
         </div>
       </div>
     ) },
     ...(!compact ? [
-      { title: 'SKU', dataIndex: 'sku', width: '12%', ellipsis: { showTitle: true } },
-      { title: '分类', dataIndex: 'category', width: 100 },
+      { title: '分类', dataIndex: 'category', width: wide ? '13%' : 100 },
       {
-        title: '售价', dataIndex: 'price', width: 100, align: 'right',
+        title: '售价', dataIndex: 'price', width: wide ? '9%' : 100, align: 'right',
         render: (price: number) => {
           const formatted = productPrice.format(price)
           return <span className="products-table__value directory-table__number" title={formatted}>{formatted}</span>
         },
       },
     ] satisfies ColumnProps<ManagedProduct>[] : []),
-    ...(showStock ? [{ title: '库存', dataIndex: 'stock', width: compact ? 80 : 110,
+    ...(showStock ? [{ title: <span className="products-table__stock-heading">库存</span>, dataIndex: 'stock', width: wide ? '12%' : 124, align: 'right' as const,
       render: (stock: number) => <StockCell stock={stock} /> }] : []),
     {
-      title: '状态', dataIndex: 'status', width: compact ? 62 : 76,
+      title: '状态', dataIndex: 'status', width: wide ? '8%' : compact ? 62 : 76,
       render: (status: ManagedProduct['status']) =>
         <DirectoryStatus active={status === 'listed'}>{productStatusLabels[status]}</DirectoryStatus>,
     },
-    ...(!compact ? [{ title: '更新时间', dataIndex: 'updatedAt', width: 152,
+    ...(!compact ? [{ title: '更新时间', dataIndex: 'updatedAt', width: wide ? '13%' : 152,
       render: (value: string) => <DirectoryDate value={value} /> }] : []),
     ...(canEdit || canDelete ? [{
-      title: '操作', key: 'actions', width: compact ? 100 : 136,
+      title: '操作', key: 'actions', width: compact ? 100 : 116,
       render: (_value, product) => (
         <RowActions deleteInMenu name={product.name} disabled={list.isPlaceholderData}
           onEdit={canEdit ? (button) => editor.open(button, product) : undefined}
@@ -166,36 +178,35 @@ export function ProductsPage() {
     }] satisfies ColumnProps<ManagedProduct>[] : []),
   ].filter((column: ColumnProps<ManagedProduct>) => !hidden.includes(column.dataIndex ?? ''))
 
+  const sort = <DirectorySortSelect entity="商品" query={query} options={sortOptions} size="default"
+    onChange={(next) => update({ ...next, page: 1 })} />
   return (
-    <>
-      <DirectoryHeader entity="商品" addRef={addRef}
-        tools={user ? <DirectoryViewSettings entity="商品" columns={optionalProductColumns} preferences={preferences}
-          getCurrentQuery={() => saveViewQuery(readCurrentQuery())}
-          onApply={(view) => update(readViewQuery(view.query, productStatusLabels, productConditions))} /> : null}
-        onAdd={can('products:create') ? editor.open : undefined}
-        onReset={can('products:reset') ? (button) => confirmation.ask(button, {
-          title: '恢复商品演示数据', label: '恢复', danger: true,
-          description: '恢复后，当前浏览器中的商品演示数据将还原为初始记录。',
-          run: async () => {
-            await resetProducts()
-            setSelection(undefined)
-            await updateData()
-            return '已恢复商品演示数据'
-          },
-        }) : undefined} />
-      <DirectoryFilterBar entity="商品" keywordLabel="商品名称或 SKU" applied={query} showApplied
-        statuses={productStatusLabels} select={productCategorySelect} onApply={(filters) => update({ ...filters, page: 1 })} />
+    <div className="directory-standard-page products-page">
+      <h1 className="directory-standard-page__title">商品管理</h1>
       <DirectoryTable entity="商品" totalLabel="件商品" total={list.isError ? undefined : list.data?.total}
         sectionRef={sectionRef} sticky compactRows={preferences.compact}
         query={query} busy={list.isFetching} onPage={(page) => update({ page })}
         onPageSize={(pageSize) => update({ page: 1, pageSize })}
         batchActions={selected.length ? <div className="products-toolbar__batch" role="group" aria-label="商品批量操作">
-            <span role="status">本页已选 {selected.length} 件商品</span>
-            <Button onClick={(event) => confirmBatch(event.currentTarget, 'listed')}>批量上架</Button>
-            <Button type="tertiary" onClick={(event) => confirmBatch(event.currentTarget, 'unlisted')}>批量下架</Button>
-            <Button type="tertiary" theme="borderless" onClick={() => setSelection(undefined)}>取消选择</Button>
+            <span role="status">已选 {selected.length} 件</span>
+            <Button aria-label="批量上架" onClick={(event) => confirmBatch(event.currentTarget, 'listed')}>上架</Button>
+            <Button aria-label="批量下架" type="tertiary" onClick={(event) => confirmBatch(event.currentTarget, 'unlisted')}>下架</Button>
+            <Button type="tertiary" theme="borderless" onClick={() => {
+              sectionRef.current?.querySelector<HTMLInputElement>('tbody input[type="checkbox"]:checked')?.focus({ preventScroll: true })
+              setSelection(undefined)
+            }}>取消选择</Button>
           </div> : undefined}
-        toolbar={<DirectorySortSelect entity="商品" query={query} options={sortOptions} onChange={(sort) => update({ ...sort, page: 1 })} />}>
+        header={<DirectoryFilterBar entity="商品" keywordLabel="商品名称或 SKU" applied={query} showApplied
+          statuses={productStatusLabels} select={productCategorySelect} onApply={(filters) => update({ ...filters, page: 1 })}
+          tools={<DirectoryListActions entity="商品" sort={sort} addRef={addRef}
+            viewSettings={user ? {
+              columns: optionalProductColumns,
+              preferences,
+              getCurrentQuery: () => saveViewQuery(readCurrentQuery()),
+              onApply: (view) => update(readViewQuery(view.query, productStatusLabels, productConditions)),
+            } : undefined}
+            onAdd={can('products:create') ? editor.open : undefined}
+            onReset={can('products:reset') ? confirmReset : undefined} />} />}>
         <Table className={compact ? 'products-table__grid products-table__grid--compact' : 'products-table__grid'}
           rowKey="id" size="small" columns={columns} dataSource={rows} pagination={false}
           rowClassName={(product: ManagedProduct) => product.id === highlight && !list.isPlaceholderData ? 'products-table__row--saved' : ''}
@@ -213,6 +224,6 @@ export function ProductsPage() {
       <ProductDetails {...detail} />
       <ProductEditor product={editor.row} {...editor.editorProps} />
       {confirmation.dialog}
-    </>
+    </div>
   )
 }

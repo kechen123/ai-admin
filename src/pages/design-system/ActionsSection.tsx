@@ -6,7 +6,7 @@ function demoFeedback(text: string) {
 
 export function ActionsSection() {
   return (
-    <section className="ds-section" aria-labelledby="ds-actions-title">
+    <section className="ds-section ds-section--wide" aria-labelledby="ds-actions-title">
       <h2 className="ds-section__title" id="ds-actions-title">
         操作
       </h2>

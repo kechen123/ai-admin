@@ -24,11 +24,13 @@ function BrandMark() {
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="24" height="24" rx="6" fill="var(--color-action-primary, var(--color-primary))" />
-      <rect x="5" y="5" width="6" height="6" rx="1.5" fill="#ffffff" />
-      <rect x="13" y="5" width="6" height="6" rx="1.5" fill="#ffffff" opacity="0.85" />
-      <rect x="5" y="13" width="6" height="6" rx="1.5" fill="#ffffff" opacity="0.85" />
-      <rect x="13" y="13" width="6" height="6" rx="1.5" fill="#ffffff" opacity="0.7" />
+      <rect width="24" height="24" rx="6" fill="var(--color-primary)" />
+      <g fill="var(--color-on-primary)">
+        <rect x="5" y="5" width="6" height="6" rx="1.5" />
+        <rect x="13" y="5" width="6" height="6" rx="1.5" opacity="0.85" />
+        <rect x="5" y="13" width="6" height="6" rx="1.5" opacity="0.85" />
+        <rect x="13" y="13" width="6" height="6" rx="1.5" opacity="0.7" />
+      </g>
     </svg>
   )
 }

@@ -1,3 +1,17 @@
+.directory-standard-page {
+  max-width: var(--directory-page-max-width);
+  margin-inline: auto;
+}
+
+.directory-standard-page__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .directory-header {
   align-items: center;
   min-height: var(--nav-item-height);
@@ -6,8 +20,7 @@
 
 .directory-header__actions,
 .directory-filters,
-.directory-table__actions,
-.directory-table__toolbar {
+.directory-table__actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -41,6 +54,76 @@
 
 .directory-filters__select {
   min-width: 126px;
+}
+
+.directory-filters__field {
+  display: contents;
+}
+
+.directory-filters--toolbar {
+  justify-content: space-between;
+  border-width: 0 0 1px;
+}
+
+.directory-filters__search-tools,
+.directory-filters__tools,
+.directory-filters__panel:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.directory-filters__search-tools {
+  flex: 1 1 320px;
+}
+
+.directory-filters__search-tools .directory-filters__keyword {
+  flex: 1 1 180px;
+  max-width: 234px;
+}
+
+.directory-filters__search-tools .semi-button-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.directory-filters__tools {
+  margin-inline-start: auto;
+}
+
+.directory-filters__tools .directory-sort {
+  margin-inline-start: 0;
+}
+
+@media (max-width: 460px) {
+  .directory-standard-page .directory-filters__search-tools {
+    flex-wrap: nowrap;
+  }
+
+  .directory-standard-page .directory-filters__search-tools .directory-filters__keyword {
+    flex: 1 1 0;
+  }
+
+  .directory-standard-page .directory-filters__tools .semi-button {
+    padding-inline: var(--space-2);
+  }
+}
+
+.directory-filters__panel:not([hidden]) {
+  flex: 1 0 100%;
+  align-items: flex-end;
+  padding-block-start: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.directory-filters__panel .directory-filters__field {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-3);
+  font-size: var(--font-size-sm);
 }
 
 .directory-filters__applied {
@@ -108,12 +191,6 @@
   gap: var(--space-1);
 }
 
-.directory-table__toolbar {
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-primary-light);
-}
-
 .directory-table__number {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -132,6 +209,18 @@
   background: var(--color-bg-nav);
   color: var(--color-text-2);
   font-variant-numeric: tabular-nums;
+}
+
+.directory-table--with-header > .directory-table__footer {
+  border-top: 1px solid var(--color-border-row);
+  background: var(--color-bg-surface);
+}
+
+.directory-table--with-batch-actions > .directory-table__footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  background: var(--color-primary-light);
 }
 
 .directory-table__pagination {
@@ -169,6 +258,10 @@
 
 .directory-table--compact .semi-table-tbody > .semi-table-row > .semi-table-row-cell {
   padding-block: var(--space-1);
+}
+
+.directory-table--with-header:not(.directory-table--compact) .semi-table-tbody > .semi-table-row > .semi-table-row-cell {
+  padding-block: var(--space-2);
 }
 
 .directory-toolbar {
@@ -234,6 +327,41 @@
 
 .directory-views .semi-modal-body {
   padding-bottom: var(--space-5);
+}
+
+.directory-views__switch .semi-button-content,
+.directory-views__switch-name {
+  min-width: 0;
+}
+
+.directory-views__option-name {
+  display: block;
+  max-width: min(20em, 65vw);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.directory-views__menu {
+  max-height: min(60dvh, 24rem);
+  overflow-y: auto;
+}
+
+.directory-views__switch .semi-button-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.directory-views__switch-name {
+  max-width: 8em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directory-views__saved li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .directory-views__columns {

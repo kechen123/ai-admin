@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>现版视觉基线</title>
+<style>
+body{font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;background:#f4f5f8;color:#172032;margin:24px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}
+figure{margin:0;background:white;border:1px solid #dfe3ea;border-radius:8px;overflow:hidden}
+figcaption{padding:8px 12px}
+img{width:100%;display:block}
+label{display:flex;gap:12px;align-items:center;margin:12px 0}
+select{font:inherit;color:inherit;background:white;border:1px solid #a9b6cb;border-radius:5px;padding:6px}
+</style>
+<h1>现版视觉基线</h1>
+<label>尺寸与主题 <select id="group"><option>1280x800-light</option><option>1280x800-dark</option><option selected>1440x900-light</option><option>1440x900-dark</option><option>1920x1080-light</option><option>1920x1080-dark</option></select></label>
+<section aria-label="场景截图"></section>
+<script>
+const scenes=[["login","登录"],["home","工作台"],["products","商品管理"],["users","用户管理"],["categories","分类管理"],["departments","部门管理"],["role-permissions","角色权限"],["product-detail","商品详情"],["product-edit","商品编辑"],["personal-view","个人视图"],["design-system","设计系统"],["empty","空状态"],["error","错误状态"],["loading","加载状态"]]
+const group=document.getElementById('group')
+function show() {
+  document.querySelector('section').innerHTML=scenes.map(([file,label])=>{
+    const source=group.value+'/'+file+'.png'
+    return '<figure><a href="'+source+'"><img loading="lazy" src="'+source+'" alt="'+label+'原图"></a><figcaption>'+label+'</figcaption></figure>'
+  }).join('')
+}
+group.onchange=show
+show()
+</script>
+</html>

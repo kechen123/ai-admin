@@ -1,0 +1,102 @@
+[
+  {
+    "theme": "light",
+    "viewport": "1280x800",
+    "resultWidth": 776,
+    "treeWidth": 240,
+    "firstRowTop": 217,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  },
+  {
+    "theme": "light",
+    "viewport": "1440x900",
+    "resultWidth": 917,
+    "treeWidth": 259,
+    "firstRowTop": 175,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  },
+  {
+    "theme": "light",
+    "viewport": "1920x1080",
+    "resultWidth": 1200,
+    "treeWidth": 264,
+    "firstRowTop": 175,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  },
+  {
+    "theme": "light",
+    "viewport": "820x820",
+    "resultWidth": 587,
+    "treeWidth": 587,
+    "firstRowTop": 293,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  },
+  {
+    "theme": "light",
+    "viewport": "390x844",
+    "resultWidth": 310,
+    "treeWidth": 310,
+    "firstRowTop": 327,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "1280x800",
+    "resultWidth": 776,
+    "treeWidth": 240,
+    "firstRowTop": 217,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "1440x900",
+    "resultWidth": 917,
+    "treeWidth": 259,
+    "firstRowTop": 175,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "1920x1080",
+    "resultWidth": 1200,
+    "treeWidth": 264,
+    "firstRowTop": 175,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "820x820",
+    "resultWidth": 587,
+    "treeWidth": 587,
+    "firstRowTop": 293,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "390x844",
+    "resultWidth": 310,
+    "treeWidth": 310,
+    "firstRowTop": 327,
+    "pageOverflow": 0,
+    "overlaps": false,
+    "exceeds": false
+  }
+]

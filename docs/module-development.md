@@ -118,7 +118,7 @@ tests/e2e/<business>.spec.ts   Playwright E2E（按业务一个文件）
 
 ## 设计 token 与可访问性
 
-- 视觉变量只引用 `src/styles/tokens.css`（间距 4px 基准、控件 32px、圆角、文字色阶）；不写魔法值。
+- 视觉变量只引用 `src/styles/tokens.css`（间距 4px 基准、常规控件 34px、圆角、文字色阶）；不写魔法值。
 - 主操作 `type="primary" theme="solid"`；危险操作 `type="danger"`（重点删除 `theme="solid"`）并配文字后果；每个区域只放一个主操作。
 - 浮层：短流程确认用 `Modal`，单条记录编辑/查看用 `SideSheet`；打开焦点进入浮层、Esc 可关、关闭后焦点回触发按钮（共享组件已处理）。
 - E2E 定位一律用可访问名称：表单控件 `aria-label`/`label`，独立 Select 用 `aria-labelledby` 指向可见标签，树提供 `role="tree"`/`role="treeitem"`、`aria-selected`、`aria-expanded` 与节点 `aria-label`；键盘可达（Tab、方向键、Enter/Space）。

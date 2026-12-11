@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品管理新旧界面对比</title>
+<style>
+body{margin:0;padding:28px;background:#f4f5f8;color:#172032;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+h1{font-size:24px;margin:0 0 12px}
+h2{font-size:16px;margin:20px 0 8px}
+section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+figure{margin:0;background:white;border:1px solid #dfe3ea;border-radius:8px;overflow:hidden}
+figcaption{padding:10px 12px;font-weight:650}
+img{display:block;width:100%;height:auto}
+@media(max-width:1000px){section{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){section{grid-template-columns:1fr}}
+</style>
+<h1>商品管理 · 现版与三套方案</h1>
+<p>同为 1440 × 900，打开图片可查看原尺寸。</p>
+<script>
+for (const [theme,label] of [['light','浅色'],['dark','深色']]) {
+  const heading=document.createElement('h2')
+  heading.textContent=label
+  document.body.append(heading)
+  const grid=document.createElement('section')
+  grid.setAttribute('aria-label',label+'对比')
+  for(const [variant,name] of [['old','现版'],['a','A · SaaS 紧凑'],['b','B · 企业高效'],['c','C · 融合']]) {
+    const source=variant==='old'?'../visual-baseline/1440x900-'+theme+'/products.png':'./screens/'+variant+'-'+theme+'-1440.png'
+    grid.insertAdjacentHTML('beforeend','<figure><figcaption>'+name+'</figcaption><a href="'+source+'"><img src="'+source+'" alt="'+name+' '+label+' 商品列表"></a></figure>')
+  }
+  document.body.append(grid)
+}
+</script>
+</html>

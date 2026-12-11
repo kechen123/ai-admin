@@ -4,45 +4,47 @@
  */
 :root {
   color-scheme: light;
-  /* 品牌主色（蓝色）与主色衍生 */
-  --color-primary: #2654c7;
-  --color-primary-hover: #2046aa;
-  --color-primary-active: #1b3989;
-  --color-primary-disabled: #9cb2e5;
-  --color-primary-light: #dce9ff;
-  --color-primary-light-hover: #ccdeff;
-  --color-primary-light-active: #bfd4ff;
-  --color-focus: #3162d2;
+  /* 品牌主色与主色衍生 */
+  --color-primary: #3549a5;
+  --color-primary-hover: #293b90;
+  --color-primary-active: #213073;
+  --color-primary-disabled: #a6afd1;
+  --color-primary-light: #e9edfc;
+  --color-primary-light-hover: #e0e6fa;
+  --color-primary-light-active: #d4ddf8;
+  --color-focus: #4659c3;
 
   /* 状态与提示色 */
-  --color-danger: #b53b49;
+  --color-danger: #a33242;
   --color-danger-hover: #9e2f3e;
   --color-danger-active: #842736;
-  --color-danger-bg: #ffe8e9;
+  --color-danger-bg: #fcecf0;
   --color-danger-bg-hover: #ffdbdf;
   --color-danger-bg-active: #f8cbd2;
-  --color-warning: #7f4e00;
-  --color-warning-bg: #fff0ce;
-  --color-success: #1e6846;
-  --color-success-bg: #dff4e8;
+  --color-warning: #81470d;
+  --color-warning-bg: #fff3df;
+  --color-success: #21664d;
+  --color-success-bg: #e9f6ef;
   --color-info: #176276;
   --color-info-bg: #e0f3f8;
 
   /* 中性背景与分割线 */
-  --color-bg-page: #f6f8fc;
+  --color-bg-page: #f6f7f9;
   --color-bg-surface: #ffffff;
-  --color-bg-nav: #f1f4f9;
-  --color-bg-subtle: #eef2f8;
-  --color-bg-hover: #f3f8ff;
-  --color-bg-neutral: #e9eef6;
-  --color-border: #cfdcf0;
-  --color-border-strong: #8094b4;
+  --color-bg-nav: #f8f9fb;
+  --color-bg-subtle: #f4f5f7;
+  --color-bg-hover: #eff1f5;
+  --color-bg-neutral: #e9edf3;
+  --color-border: #dfe3ea;
+  --color-border-strong: #8491a5;
+  --color-border-row: #e8ebf0;
 
   /* 文字 */
-  --color-text-1: #142038;
-  --color-text-2: #354760;
-  --color-text-3: #50647e;
-  --color-text-inverse: #ffffff;
+  --color-text-1: #182132;
+  --color-text-2: #3f4d62;
+  --color-text-3: #536177;
+  --color-on-primary: #ffffff;
+  --color-on-danger: #ffffff;
 
   /* 排版：中文系统字体，14px 正文 */
   --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
@@ -69,7 +71,7 @@
   --radius-sm: 4px;
   --radius: 6px;
   --radius-lg: 8px;
-  --radius-panel: 12px;
+  --radius-panel: 10px;
 
   /* 交互反馈 */
   --motion-feedback: 120ms;
@@ -79,12 +81,16 @@
   /* 布局尺寸 */
   --sidebar-width: 200px;
   --sidebar-width-collapsed: 56px;
-  --topbar-height: 50px;
-  --content-margin: clamp(var(--space-3), 2.2vw, var(--space-10));
-  --control-height: 32px;
+  --topbar-height: 54px;
+  --content-margin: clamp(var(--space-3), 2vw, var(--space-6));
+  --control-height: 34px;
+  --table-row-height: 50px;
+  --table-heading-height: 38px;
   --upload-image-size: 180px;
-  --nav-item-height: 36px;
+  --nav-item-height: 34px;
   --page-max-width: 1520px;
+  --directory-page-max-width: 1480px;
+  --directory-wide-max-width: 1760px;
 
   /* 阴影：主要用于浮层 */
   --color-shadow: rgb(29 41 57 / 12%);
@@ -94,43 +100,42 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-primary: #a6beff;
-  --color-primary-hover: #c1d2ff;
-  --color-primary-active: #d4e0ff;
-  --color-primary-disabled: #62739b;
-  --color-primary-light: #263962;
-  --color-primary-light-hover: #304779;
-  --color-primary-light-active: #3b558a;
-  --color-focus: #9db9ff;
+  --color-primary: #a5b5ff;
+  --color-primary-hover: #bdc8ff;
+  --color-primary-active: #d3dcff;
+  --color-primary-disabled: #657193;
+  --color-primary-light: #273253;
+  --color-primary-light-hover: #303d62;
+  --color-primary-light-active: #3d4c74;
+  --color-focus: #a9b8ff;
 
-  --color-danger: #ffadb3;
+  --color-danger: #ffabb7;
   --color-danger-hover: #ffbdc2;
   --color-danger-active: #ffd0d4;
-  --color-danger-bg: #432631;
+  --color-danger-bg: #422a34;
   --color-danger-bg-hover: #54303b;
   --color-danger-bg-active: #653a45;
-  --color-warning: #f5cd85;
-  --color-warning-bg: #3e321d;
-  --color-success: #96deb7;
-  --color-success-bg: #1e392f;
+  --color-warning: #ffca8d;
+  --color-warning-bg: #3d3020;
+  --color-success: #97dbbc;
+  --color-success-bg: #20382f;
   --color-info: #91d7ec;
   --color-info-bg: #1c3542;
 
-  --color-bg-page: #111725;
-  --color-bg-surface: #192233;
-  --color-bg-nav: #151d2d;
-  --color-bg-subtle: #222e43;
-  --color-bg-hover: #25324a;
-  --color-bg-neutral: #2b384e;
-  --color-border: #34425c;
-  --color-border-strong: #7485a4;
+  --color-bg-page: #11151e;
+  --color-bg-surface: #171d29;
+  --color-bg-nav: #141924;
+  --color-bg-subtle: #1c2534;
+  --color-bg-hover: #222d40;
+  --color-bg-neutral: #283345;
+  --color-border: #313d50;
+  --color-border-strong: #687891;
+  --color-border-row: #293448;
 
-  --color-text-1: #edf2ff;
-  --color-text-2: #c2cde4;
-  --color-text-3: #a6b6d3;
-  --color-action-primary: #2a58c4;
-  --color-action-primary-hover: #3461c8;
-  --color-action-primary-active: #244997;
+  --color-text-1: #e9edf7;
+  --color-text-2: #c4cee0;
+  --color-text-3: #a9b6cb;
+  --color-on-primary: #111c45;
   --color-action-danger: #a53749;
   --color-action-danger-hover: #b63f52;
   --color-action-danger-active: #87283a;

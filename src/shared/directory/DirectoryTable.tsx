@@ -13,6 +13,8 @@ interface DirectoryTableProps {
   query: ListQuery
   busy: boolean
   toolbar?: ReactNode
+  /** 试点使用合并工具栏，总数随分页展示。 */
+  header?: ReactNode
   batchActions?: ReactNode
   sectionRef?: RefObject<HTMLElement | null>
   sticky?: boolean
@@ -22,26 +24,34 @@ interface DirectoryTableProps {
   onPageSize: (pageSize: number) => void
 }
 
-export function DirectoryTable({ entity, totalLabel, total, query, busy, toolbar, batchActions, sectionRef,
+export function DirectoryTable({ entity, totalLabel, total, query, busy, toolbar, header, batchActions, sectionRef,
   sticky, compactRows, children, onPage, onPageSize }: DirectoryTableProps) {
   const sizeLabelId = useId()
-  const className = ['directory-table', sticky && 'directory-table--sticky', compactRows && 'directory-table--compact'].filter(Boolean).join(' ')
+  const className = ['directory-table', header && 'directory-table--with-header',
+    header && batchActions && 'directory-table--with-batch-actions',
+    sticky && 'directory-table--sticky', compactRows && 'directory-table--compact'].filter(Boolean).join(' ')
+  const rangeEnd = Math.min(query.page * query.pageSize, total ?? 0)
+  const rangeStart = (query.page - 1) * query.pageSize + 1
+  const status = <span role="status">{busy ? `正在${total === undefined ? '加载' : '更新'}${entity}…`
+    : total === undefined ? `${entity}列表暂不可用` : `共 ${total} ${totalLabel}`}</span>
   return (
     <section ref={sectionRef} className={className} aria-label={`${entity}列表`} aria-busy={busy}>
-      <div className="directory-toolbar">
-        {batchActions ?? <span role="status">{busy ? `正在${total === undefined ? '加载' : '更新'}${entity}…`
-          : total === undefined ? `${entity}列表暂不可用` : `共 ${total} ${totalLabel}`}</span>}
-        {toolbar}
-      </div>
+      {header ?? (
+        <div className="directory-toolbar">{batchActions ?? status}{toolbar}</div>
+      )}
       <div className="directory-table__scroll">{children}</div>
-      {total !== undefined ? (
+      {total !== undefined || header ? (
         <div className="directory-table__footer">
-          <div className="directory-table__pagination">
+          {header ? <div className="directory-table__count">{batchActions ?? <>
+            {!busy && rangeEnd >= rangeStart ? <span>第 {rangeStart}–{rangeEnd} 条，</span> : null}
+            {status}
+          </>}</div> : null}
+          {total !== undefined ? <div className="directory-table__pagination">
             <DirectoryPagination total={total} page={query.page} pageSize={query.pageSize} onPage={onPage} />
             <span id={sizeLabelId} hidden>每页条数</span>
             <Select aria-labelledby={sizeLabelId} value={query.pageSize} onSelect={(value) => onPageSize(Number(value))}
               optionList={pageSizes.map((value) => ({ value, label: `每页条数：${value}` }))} />
-          </div>
+          </div> : null}
         </div>
       ) : null}
     </section>

@@ -121,7 +121,7 @@ export function InputsSection() {
         </div>
       </div>
       <p className="ds-note">
-        输入和选择统一使用 32px 默认高度。必填或格式错误在表单中查看。
+        常规输入和选择默认高 34px。必填或格式错误在表单中查看。
       </p>
     </section>
   )

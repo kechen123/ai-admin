@@ -1,0 +1,122 @@
+[
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "listWidth": 1032,
+    "firstRowTop": 175,
+    "rowHeight": 51,
+    "toolbarHeight": 59,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "listWidth": 1192,
+    "firstRowTop": 175,
+    "rowHeight": 51,
+    "toolbarHeight": 59,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "light",
+    "width": 1920,
+    "height": 1080,
+    "listWidth": 1480,
+    "firstRowTop": 175,
+    "rowHeight": 51,
+    "toolbarHeight": 59,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "light",
+    "width": 820,
+    "height": 820,
+    "listWidth": 587,
+    "firstRowTop": 217,
+    "rowHeight": 51,
+    "toolbarHeight": 101,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "listWidth": 310,
+    "firstRowTop": 251,
+    "rowHeight": 69,
+    "toolbarHeight": 143,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "listWidth": 1032,
+    "firstRowTop": 175,
+    "rowHeight": 51,
+    "toolbarHeight": 59,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "listWidth": 1192,
+    "firstRowTop": 175,
+    "rowHeight": 51,
+    "toolbarHeight": 59,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "width": 1920,
+    "height": 1080,
+    "listWidth": 1480,
+    "firstRowTop": 175,
+    "rowHeight": 51,
+    "toolbarHeight": 59,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "width": 820,
+    "height": 820,
+    "listWidth": 587,
+    "firstRowTop": 217,
+    "rowHeight": 51,
+    "toolbarHeight": 101,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "listWidth": 310,
+    "firstRowTop": 251,
+    "rowHeight": 69,
+    "toolbarHeight": 143,
+    "overflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  }
+]

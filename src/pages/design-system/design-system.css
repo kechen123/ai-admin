@@ -253,6 +253,26 @@
 /* 宽表格在自身容器内横向滚动，避免整页溢出 */
 .ds-table-wrap {
   overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-table-wrap table {
+  min-inline-size: 100%;
+}
+
+.ds-table-wrap .semi-table-pagination-outer {
+  padding-inline: var(--space-3);
+}
+
+.ds-table-wrap .semi-table-thead > .semi-table-row > .semi-table-row-head {
+  height: var(--table-heading-height);
+  background: var(--color-bg-subtle);
+}
+
+.ds-table-wrap .semi-table-tbody > .semi-table-row > .semi-table-row-cell {
+  height: var(--table-row-height);
 }
 
 .ds-table-empty {

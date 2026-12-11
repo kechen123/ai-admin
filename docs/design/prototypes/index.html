@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品管理 · ai-admin</title>
+<script>
+const previewOptions = new URLSearchParams(location.search)
+document.documentElement.dataset.variant = ['a','b','c'].includes(previewOptions.get('v')) ? previewOptions.get('v') : 'c'
+document.documentElement.dataset.theme = previewOptions.get('theme') === 'dark' ? 'dark' : 'light'
+</script>
+<link rel="stylesheet" href="./prototype.css">
+<script src="./products.js" defer></script>
+<script src="./prototype.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#work">跳到主要内容</a>
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark" data-icon="box"></span><span>后台工作台<small>ai-admin</small></span></div>
+  <nav aria-label="主导航" id="navigation"></nav>
+  <footer class="account"><span class="avatar">陈</span><span>陈若宁<small>管理员</small></span><button class="icon" id="collapse" title="收起侧栏" aria-label="收起侧栏" data-icon="sidebar"></button></footer>
+</aside>
+<div class="workspace">
+  <header class="topbar">
+    <button type="button" class="icon mobile-nav" id="mobile-nav" title="展开导航" aria-label="展开导航" data-icon="sidebar"></button>
+    <nav class="breadcrumb" aria-label="当前位置"><a href="/">工作台</a><span aria-hidden="true">/</span><span>业务管理</span><span aria-hidden="true">/</span><strong aria-current="page">商品管理</strong></nav>
+    <div class="top-actions">
+      <button id="global" class="quiet"><span data-icon="search"></span>搜索页面 <kbd>Ctrl K</kbd></button>
+      <button id="favorite" class="icon" aria-pressed="false" title="收藏此页" aria-label="收藏此页" data-icon="star"></button>
+      <button class="icon" id="theme" title="切换主题" aria-label="切换主题" data-icon="moon"></button>
+    </div>
+  </header>
+  <main id="work" tabindex="-1" aria-labelledby="page-name">
+    <h1 id="page-name" class="sr">商品管理</h1>
+    <section class="listing" aria-label="商品列表">
+      <div class="toolbar">
+        <div class="left-tools">
+          <label class="search"><span data-icon="search"></span><input id="keyword" type="search" placeholder="搜索商品名称或 SKU" aria-label="搜索商品名称或 SKU"></label>
+          <button id="filter" aria-expanded="false" aria-controls="filters"><span data-icon="filter"></span>筛选<span data-icon="chevron"></span></button>
+          <form id="filters" aria-label="商品筛选" hidden>
+            <label><span>分类</span><select id="category" aria-label="分类"></select></label>
+            <label><span>商品状态</span><select id="status" aria-label="商品状态"></select></label>
+            <button id="apply" type="submit">应用</button>
+          </form>
+        </div>
+        <div class="right-tools">
+          <div class="control"><button id="views" aria-expanded="false" aria-controls="views-panel"><span data-icon="views"></span><span id="view-name">个人视图</span><span data-icon="chevron"></span></button><div class="popup" id="views-panel" role="group" aria-label="个人视图" hidden></div></div>
+          <div class="control"><button id="sort" aria-expanded="false" aria-controls="sort-panel"><span data-icon="sort"></span><span class="button-label">排序</span></button><div class="popup" id="sort-panel" role="group" aria-label="排序" hidden></div></div>
+          <div class="control"><button id="columns" aria-expanded="false" aria-controls="columns-panel"><span data-icon="columns"></span><span class="button-label">列设置</span></button><div class="popup" id="columns-panel" role="group" aria-label="列设置" hidden></div></div>
+          <div class="control"><button id="more" class="icon" title="更多操作" aria-label="更多操作" aria-expanded="false" aria-controls="more-panel" data-icon="more"></button><div class="popup" id="more-panel" role="group" aria-label="更多操作" hidden><button id="restore">恢复演示数据</button></div></div>
+          <button class="primary" id="add"><span data-icon="plus"></span>新增商品</button>
+        </div>
+      </div>
+      <div class="conditions" id="conditions" role="group" aria-label="已生效筛选" hidden></div>
+      <div class="selection" id="batch" aria-label="批量操作" hidden>
+        <strong id="selected"></strong><button id="batch-list">批量上架</button><button id="batch-unlist">批量下架</button><button id="clear-selection" class="quiet">取消选择</button>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="商品表格滚动区">
+        <table aria-label="商品"><thead id="head"></thead><tbody id="rows"></tbody></table>
+      </div>
+      <footer class="pagination"><span id="count" role="status"></span><div id="pages" aria-label="分页"></div><select id="page-size" aria-label="每页条数"><option value="10">10 条 / 页</option><option value="20">20 条 / 页</option></select></footer>
+    </section>
+  </main>
+</div>
+<dialog id="overlay" aria-labelledby="dialog-title"></dialog>
+<div class="toast" id="feedback" role="status" hidden></div>
+<div class="tooltip" id="tooltip" aria-hidden="true" hidden></div>
+</body>
+</html>

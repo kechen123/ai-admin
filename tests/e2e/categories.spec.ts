@@ -7,6 +7,13 @@ test.beforeEach(async ({ page }) => {
   await demoLogin(page, 'admin')
 })
 
+async function openDelete(page: Page, name: string) {
+  const trigger = page.getByRole('button', { name: `更多操作 ${name}` })
+  await trigger.press('Enter')
+  await page.getByRole('menuitem', { name: '删除', exact: true }).press('Enter')
+  return trigger
+}
+
 /** 在页面内延迟命中 match 的 fetch（MSW 请求仍由 Service Worker 处理），用于控制树/列表返回顺序 */
 function delayRequests(page: Page, match: string, ms: number) {
   return page.addInitScript(({ match, ms }) => {
@@ -56,6 +63,7 @@ test('分类菜单、标题与双栏骨架', async ({ page }) => {
   await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '分类管理' }).click()
   await expect(page).toHaveTitle('分类管理 · 后台工作台')
   await expect(page.getByRole('heading', { name: '分类管理', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '分类管理', exact: true })).toHaveCSS('clip-path', 'inset(50%)')
   const panel = page.getByRole('region', { name: '分类树面板' })
   const list = page.getByRole('region', { name: '分类列表' })
   await expect(page.getByRole('tree', { name: '分类树' })).toBeVisible()
@@ -92,13 +100,14 @@ test('树展开折叠与节点筛选联动，重置保留节点条件', async ({
 
   const keyword = filters.getByRole('textbox', { name: '分类名称或编码' })
   await keyword.fill('笔')
+  await filters.getByRole('button', { name: '筛选', exact: true }).click()
   await filters.getByRole('combobox', { name: '分类状态' }).click()
   await page.getByRole('option', { name: '停用' }).click()
-  await filters.getByRole('button', { name: '搜索' }).click()
+  await filters.getByRole('button', { name: '应用筛选' }).click()
   await expect(list.getByText('共 1 个分类')).toBeVisible()
   await expect(list.getByRole('row', { name: /铅笔/ })).toBeVisible()
 
-  await filters.getByRole('button', { name: '重置' }).click()
+  await filters.getByRole('button', { name: '重置筛选' }).click()
   await expect(keyword).toHaveValue('')
   await expect(list.getByText('共 4 个分类')).toBeVisible()
   await expect(page).toHaveURL(/nodeId=category-5/)
@@ -281,14 +290,13 @@ test('删除先确认可取消，叶节点删除修正失效选中', async ({ pa
   await page.getByRole('button', { name: '展开 清洁用品' }).click()
   await tree.getByRole('treeitem', { name: '抹布' }).click()
   await expect(list.getByText('共 1 个分类')).toBeVisible()
-  const trigger = list.getByRole('button', { name: '删除 抹布' })
-  await trigger.click()
+  const trigger = await openDelete(page, '抹布')
   const dialog = page.getByRole('dialog', { name: '删除分类' })
   await expect(dialog.getByText(/抹布/)).toBeVisible()
   await dialog.getByRole('button', { name: '取消' }).click()
   await expect(dialog).toBeHidden()
   await expect(trigger).toBeFocused()
-  await trigger.click()
+  await openDelete(page, '抹布')
   await dialog.getByRole('button', { name: '删除' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByText('已删除分类')).toBeVisible()
@@ -303,8 +311,7 @@ test('父节点删除被阻止，删除失败保留确认框并显示原因', as
 
   await keyword.fill('清洁用品')
   await keyword.press('Enter')
-  const removeParent = page.getByRole('button', { name: '删除 清洁用品' })
-  await removeParent.click()
+  const removeParent = await openDelete(page, '清洁用品')
   const blocked = page.getByRole('dialog', { name: '删除分类' })
   await blocked.getByRole('button', { name: '删除' }).click()
   await expect(blocked.getByText('该分类仍有子分类，请先移除或调整子分类。')).toBeVisible()
@@ -315,7 +322,7 @@ test('父节点删除被阻止，删除失败保留确认框并显示原因', as
 
   await keyword.fill('中性笔')
   await keyword.press('Enter')
-  await page.getByRole('button', { name: '删除 中性笔' }).click()
+  await openDelete(page, '中性笔')
   const dialog = page.getByRole('dialog', { name: '删除分类' })
   expect((await apiFetch(page, '/api/demo/categories/category-14', { method: 'DELETE' })).status).toBe(200)
   await dialog.getByRole('button', { name: '删除' }).click()
@@ -512,14 +519,13 @@ test('删除选中的叶节点后可经 Tab 重新进入树并用方向键操作
   await page.getByRole('button', { name: '展开 书写工具' }).click()
   await tree.getByRole('treeitem', { name: '中性笔' }).click()
   await expect(list.getByText('共 1 个分类')).toBeVisible()
-  await list.getByRole('button', { name: '删除 中性笔' }).click()
+  await openDelete(page, '中性笔')
   await page.getByRole('dialog', { name: '删除分类' }).getByRole('button', { name: '删除' }).click()
   await expect(page.getByText('已删除分类')).toBeVisible()
   await expect(list.getByText('共 32 个分类')).toBeVisible()
   await expect(page).not.toHaveURL(/nodeId=/)
 
-  // Tab 从标题栏的新增操作进入下方分类树，再用方向键操作
-  await page.getByRole('button', { name: '新增分类' }).focus()
+  await page.getByRole('main').focus()
   await page.keyboard.press('Tab')
   await expect(tree.getByRole('treeitem', { name: '全部分类' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
@@ -527,6 +533,32 @@ test('删除选中的叶节点后可经 Tab 重新进入树并用方向键操作
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/nodeId=category-1/)
   await expect(list.getByText('共 10 个分类')).toBeVisible()
+})
+
+test('窄屏分类范围可折叠，切换与清除范围保留列表关键词', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/categories?nodeId=category-5&keyword=%E7%AC%94')
+  const range = page.getByRole('button', { name: '选择分类范围' })
+  const tree = page.getByRole('tree', { name: '分类树' })
+  await expect(range).toContainText('书写工具')
+  await expect(range).toHaveAttribute('aria-expanded', 'false')
+  await expect(tree).toBeHidden()
+  await range.press('Enter')
+  const selected = tree.getByRole('treeitem', { name: '书写工具' })
+  await expect(selected).toBeFocused()
+  await selected.press('Escape')
+  await expect(range).toBeFocused()
+  await expect(tree).toBeHidden()
+  await range.press('Enter')
+  await tree.getByRole('treeitem', { name: '办公文具' }).press('Enter')
+  await expect(range).toContainText('办公文具')
+  await expect(range).toBeFocused()
+  await expect(page).toHaveURL(/nodeId=category-1&keyword=/)
+  await page.getByRole('button', { name: '清除分类范围' }).press('Enter')
+  await expect(range).toContainText('全部分类')
+  await expect(range).toBeFocused()
+  await expect(page).not.toHaveURL(/nodeId=/)
+  await expect(page.getByRole('textbox', { name: '分类名称或编码' })).toHaveValue('笔')
 })
 
 test('列表失败时树仍可用，列表重试只发起列表请求', async ({ page }) => {

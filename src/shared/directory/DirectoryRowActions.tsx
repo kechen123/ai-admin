@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Button, Dropdown } from '@douyinfe/semi-ui-19'
+import { preventDuplicateMenuActivation } from './directoryFocus'
 import './directory.css'
 
 export function RowActions({ name, disabled, extra, onEdit, onDelete, deleteInMenu = false }: {
@@ -23,15 +24,16 @@ export function RowActions({ name, disabled, extra, onEdit, onDelete, deleteInMe
       {extra}
       {onDelete && (deleteInMenu ? (
         <span ref={more}>
-          <Dropdown trigger="click" position="bottomRight" render={
+          <Dropdown trigger="click" position="bottomRight" clickToHide render={
             <Dropdown.Menu>
-              <Dropdown.Item type="danger" onClick={() => {
+              <Dropdown.Item type="danger" onKeyDown={preventDuplicateMenuActivation} onClick={() => {
                 const button = more.current?.querySelector('button')
                 if (button) onDelete(button)
               }}>删除</Dropdown.Item>
             </Dropdown.Menu>
           }>
-            <Button theme="borderless" type="tertiary" aria-label={`更多操作 ${name}`} disabled={disabled}>更多</Button>
+            <Button theme="borderless" type="tertiary" aria-label={`更多操作 ${name}`} disabled={disabled}
+              onKeyDown={preventDuplicateMenuActivation}>更多</Button>
           </Dropdown>
         </span>
       ) : (

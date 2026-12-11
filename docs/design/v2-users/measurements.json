@@ -1,0 +1,102 @@
+[
+  {
+    "theme": "light",
+    "viewport": "1280x800",
+    "width": 1032,
+    "firstRowTop": 175,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "light",
+    "viewport": "1440x900",
+    "width": 1192,
+    "firstRowTop": 175,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "light",
+    "viewport": "1920x1080",
+    "width": 1480,
+    "firstRowTop": 175,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "light",
+    "viewport": "820x820",
+    "width": 587,
+    "firstRowTop": 217,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "light",
+    "viewport": "390x844",
+    "width": 310,
+    "firstRowTop": 251,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "1280x800",
+    "width": 1032,
+    "firstRowTop": 175,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "1440x900",
+    "width": 1192,
+    "firstRowTop": 175,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "1920x1080",
+    "width": 1480,
+    "firstRowTop": 175,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "820x820",
+    "width": 587,
+    "firstRowTop": 217,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  },
+  {
+    "theme": "dark",
+    "viewport": "390x844",
+    "width": 310,
+    "firstRowTop": 251,
+    "firstRowHeight": 51,
+    "pageOverflow": 0,
+    "exceeds": false,
+    "overlaps": false
+  }
+]

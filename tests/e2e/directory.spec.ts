@@ -30,9 +30,9 @@ for (const { path, api, entity, initialCount, firstName } of [
 
   test(`${entity}数据刷新后保留，恢复操作会还原初始数据`, async ({ page }) => {
     await page.goto(path)
-    const entry = page.getByRole('button', { name: entity === '商品' ? `更多操作 ${firstName}` : `删除 ${firstName}` })
+    const entry = page.getByRole('button', { name: `更多操作 ${firstName}` })
     await entry.click()
-    if (entity === '商品') await page.getByRole('menuitem', { name: '删除', exact: true }).click()
+    await page.getByRole('menuitem', { name: '删除', exact: true }).click()
     await page.getByRole('dialog', { name: `删除${entity}` }).getByRole('button', { name: '删除' }).click()
     await expect(page.getByText(`已删除${entity}`, { exact: true })).toBeVisible()
     await page.reload()
@@ -40,7 +40,8 @@ for (const { path, api, entity, initialCount, firstName } of [
     await expect(list.getByRole('row')).toHaveCount(11)
     await expect(entry).toHaveCount(0)
 
-    await page.getByRole('button', { name: '恢复演示数据' }).click()
+    await page.getByRole('button', { name: `更多${entity}操作` }).press('Enter')
+    await page.getByRole('menuitem', { name: '恢复演示数据' }).click()
     await page.getByRole('dialog', { name: `恢复${entity}演示数据` }).getByRole('button', { name: '恢复' }).click()
     await expect(list.getByText(initialCount)).toBeVisible()
     await page.reload()
@@ -201,7 +202,7 @@ for (const width of [820, 1280, 1440, 1920]) {
       await expect(page.getByText('共 36 件商品')).toBeVisible()
       await page.getByRole('checkbox', { name: '选择 燕麦色桌面收纳盒' }).press('Space')
       await page.getByRole('checkbox', { name: '选择 65W 氮化镓充电器' }).press('Space')
-      await expect(page.getByText('本页已选 2 件商品')).toBeVisible()
+      await expect(page.getByRole('group', { name: '商品批量操作' }).getByText('已选 2 件')).toBeVisible()
       if (capture) await page.screenshot({ path: `${screenshotDir}/products-batch-selection.png`, animations: 'disabled' })
       await page.getByRole('button', { name: '批量下架' }).click()
       await expect(page.getByRole('dialog', { name: '批量下架商品' })).toBeVisible()

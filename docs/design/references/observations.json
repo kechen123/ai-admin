@@ -1,0 +1,72 @@
+[
+  {
+    "id": "linear",
+    "url": "https://linear.app/docs/display-options",
+    "status": 200,
+    "title": "Display options – Linear Docs",
+    "sample": "Skip to content →\nDocs\nGetting started\nStart Guide\nIntake\nTriage\nLinear Asks\nCustomer Requests\nPlanning\nProjects\nInitiatives\nUpdates\nIssues and cycles\nIssues\nCycles\nReleases\nReviews\nReviews\nLinear Review Agent\nCoding settings\nAgents and automation\nWorkbench\nLinear Agent\nLinear cloud coding agent\nAutomations\nAgent platform\nTriage Intelligence\nMCP server\nMCP connectors\nInsights and outcomes\nDashboards\nInsights\nWorking in Linear\nInbox\nDocuments\nPulse\nMy issues\nCustom Views\nBoard layout\nTimeline\nFilters\nDisplay options\nEditor\nSearch\nPreferences\nIntegrations\nGitHub\nJira\nMicrosoft Teams\nSentry\nSlack\nIntegration Directory\nWorkspace management\nWorkspaces\nTeams\nMembers and roles\nAPI and Webhooks\nSecurity\nBilling and plans\nExporting Data\nImporters\nImport Guide\nDocs\nDevelopers\nLearn\nContact support\nWorking in Linear\nDisplay options\nCopy page\nSign up",
+    "interaction": {
+      "example": "Start Guide"
+    }
+  },
+  {
+    "id": "stripe",
+    "url": "https://docs.stripe.com/dashboard/basics",
+    "status": 200,
+    "title": "Web Dashboard | Stripe Documentation",
+    "sample": "Skip to content\nSearch\n/\nAsk AI\nCreate account\nSign in\nGet started\nPayments\nRevenue\nRisk\nData\nMoney management\nStablecoins\nEmbedded finance\nDeveloper resources\nAPIs & SDKs\nHelp\nOverview\nVERSIONING\nChangelog\nUpgrade your integration\nHow API versioning works\nESSENTIALS\nSDKs\nAPI\nEvents\nTesting\nStripe CLI\nTOOLS\nStripe Dashboard\nMobile Dashboard\nSearch the Dashboard\nStripe Console\nStripe Projects\nProvisioning\nWorkbench\nDevelopers Dashboard\nStripe for Visual Studio Code\nTerraform\nStripe Discord server\nFEATURES\nWorkflows\nBatch jobs\nStripe health alerts\nFile uploads\nAI TOOLS\nAgent plugins\nModel Context Protocol\nAgent skills\nStripe Directory\nEXTEND STRIPE\nOverview\nBuild Stripe apps\nUse apps from Stripe\nBuild extensions\nCustom objects\nSECURITY AND PRIVACY\nSecurity\nActivity logs\nStripebot web crawler\nHandling customer deletion requests\nRedact person",
+    "interaction": {
+      "example": null
+    }
+  },
+  {
+    "id": "vercel",
+    "url": "https://vercel.com/geist/table",
+    "status": 200,
+    "title": "Table",
+    "sample": "Geist Design System\n\nSearch Geist\nCtrl\nK\nSelect a display theme:\nsystem\nlight\ndark\nTable\n\nA semantic HTML table component\n\nBasic table\nCol 1\tCol 2\tCol 3\n\nValue 1.1\tValue 1.2\tValue 1.3\nValue 2.1\tValue 2.2\tValue 2.3\nValue 3.1\tValue 3.2\tValue 3.3\nShow code\nStriped table\nCol 1\tCol 2\tCol 3\n\nValue 1.1\tValue 1.2\tValue 1.3\nValue 2.1\tValue 2.2\tValue 2.3\nValue 3.1\tValue 3.2\tValue 3.3\nShow code\nBordered table\nCol 1\tCol 2\tCol 3\n\nValue 1.1\tValue 1.2\tValue 1.3\nValue 2.1\tValue 2.2\tValue 2.3\nValue 3.1\tValue 3.2\tValue 3.3\nShow code\nInteractive table\nCol 1\tCol 2\tCol 3\n\nValue 1.1\tValue 1.2\tValue 1.3\nValue 2.1\tValue 2.2\tValue 2.3\nValue 3.1\tValue 3.2\tValue 3.3\nShow code\nFull featured table\nProduct\tUsage\tPrice\tCharge\n\nBrake Pads Set\t100 sets\t$50 per set\t$5,000.00\nOil Filters\t200 filters\t$10 per filter\t$2,000.00\nCar Batteries\t50 batteries\t$100 per battery\t$5,00",
+    "interaction": {
+      "showCode": true,
+      "table": "Col 1\tCol 2\tCol 3\n\nValue 1.1\tValue 1.2\tValue 1.3\nValue 2.1\tValue 2.2\tValue 2.3\nValue 3.1\tValue 3.2\tValue 3.3"
+    }
+  },
+  {
+    "id": "feishu",
+    "url": "https://www.feishu.cn/hc/zh-CN/articles/360049067904-%E4%BD%BF%E7%94%A8%E5%A4%9A%E7%BB%B4%E8%A1%A8%E6%A0%BC%E5%88%86%E7%BB%84%E5%92%8C%E7%AD%9B%E9%80%89#tabs0|lineguid-PxyLO",
+    "status": 200,
+    "title": "使用多维表格分组和筛选",
+    "sample": "帮助中心\n新手入门\n使用飞书\n更多资源\n智能助手\n联系销售\n登录\n快速入门\n基础介绍\n基础设置\n使用多维表格查询页面\n导出或导入多维表格\n查看多维表格的历史记录\n在文档中插入多维表格\n在多维表格中新建文档页\n在多维表格中新建文件夹\n使用多维表格分组和筛选\n在多维表格中使用排序\n设置多维表格行高\n在多维表格中设置时区\n使用多维表格快捷键\n添加多维表格到导航栏\n在多维表格中批量导入数据\n使用多维表格智能工具栏\n使用多维表格的填色功能\n在多维表格中使用字段编组\n使用多维表格沙箱\n使用多维表格空间\n多维表格 AI\n字段\n视图\n记录与行数\n公式与函数\n自动化\n工作流\n仪表盘\n高级权限\n应用模式\n同步、插件与应用\n功能实践\n多维表格\n快速入门\n基础设置\n使用多维表格分组和筛选\n使用多维表格分组和筛选\n本文阅读时长：12 分钟\n桌面端\n移动端\n更多\n​\n​​\n一、功能简介​\n分组和筛选功能可以帮助你更方便高效地查看多维表格内的数据。​\n使用分组功能，你可以按不同的条件和维度对数据进行分类，方便整理和查看。设置多个分组条件时，分组也会逐层细化，数据脉络更清晰。​\n使用筛选功能，通过设置条件来查看特定数据，可以让工作处理更加聚焦，尤其适用于数据量过多或存在多个协作者的场景。​\n二、操作流程​\n分组​\n​\n🔖\n说明：此处描述的分组功能仅适用于表格视图和甘特视图。​\n​\n添加和管理分组条件​\n点击多维表格工具栏中的 分组，选择某字段作为分组条件，多维表格中的数据就能以该字段为维度进行分类和展示。除按钮字段外，所有字段都可以作为分组条件。​\n注：​\n分组属于对视图的临时配置操作，在调整了分组条件后，工具栏上方会看到 清除 和 保存 两个按钮。若不点击 保存，该操作仅你自己可见，且不会被保存（刷新界面后会被重置），方便你进行临时的数据归类和查看。点击了 保存 后，多维表格内其他协作者才会看到你的分组结果。​\n​\n​​\n当在某个分组中添加记录时，新增记录的分组条件字段会被自动填充为该组对应的值。例",
+    "interaction": {
+      "filterAnchor": 3727
+    }
+  },
+  {
+    "id": "ant",
+    "url": "https://preview.pro.ant.design/list/table-list/",
+    "status": 200,
+    "title": "Ant Design Pro",
+    "sample": "",
+    "interaction": {}
+  },
+  {
+    "id": "ant-protable",
+    "url": "https://procomponents.ant.design/components/table?tab=api&current=1&pageSize=5",
+    "status": 200,
+    "title": "ProTable 高级表格 - ProComponents",
+    "sample": "ProComponents\n首页\n文档\n组件\nChangelog\nPlayground\n国内镜像\nCtrl K\nEN\nTable of Contents\n代码演示\n基础用法\n查询表格\n无查询表单\n使用 DataSource\n无 ToolBar 的表格\n搜索栏类型切换\n搜索栏类型切换\n搜索与筛选\n查询（无按钮）表格\n轻量筛选替换查询表单\n使用自带 keyWords 搜索的 table\n搜索选项自定义\n必填的查询表单\n搜索表单自定义\n动态联动搜索栏\n通过 formRef 来操作查询表单\n表格功能\n表格批量操作\n嵌套表格\n左右结构\n表格轮询\ndateFormatter - 日期格式化\nToolbar 自定义\nToolbar 自定义\n表格主体自定义\n卡片表格\n值类型示例\n国际化相关的配置\n国际化相关的配置\nRTL (النسخة العربية)\n主题\n黑色主题 / 紧凑主题\n自定义错误边界\n取消自定义错误边界\n列表工具栏\n代码演示\n列表工具栏-基本使用\n无标题\n双行布局\n带标签\n列表工具栏-标题下拉菜单\n列表工具栏-标题下拉菜单\n架构设计\nComponents - 组件设计\n布局\nProLayout - 高级布局\nPageContainer - 页容器\nProCard - 高级卡片\nStatisticCard - 指标卡\nCheckCard - 多选卡片\n数据录入\nProForm - 高级表单\nProFormFields - 表单项\nProFormList - 数据结构化\nProFormDependency - 数据联动\nSchema Form - JSON 表单\nQuery/LightFilter - 筛选表单\nStepsForm - 分步表单\nModal/Drawer - 浮层表单\nLoginForm/Page - 登录表单\n数据展示\nProTable - 高级表格\nEditableProTable - 可编辑表格\nDragSortTable - 拖动排序表格\nProLis",
+    "interaction": {
+      "demoRendered": true,
+      "table": "\t\n标题\n\t\n状态\n\t标签\t\n创建时间\n\t操作\n\n暂无数据"
+    }
+  },
+  {
+    "id": "semi",
+    "url": "https://semi.design/zh-CN/show/table",
+    "status": 200,
+    "title": "Table 表格 - Semi Design",
+    "sample": "跳转到:\n跳转到侧边导航\n跳转到主内容\n跳转到页脚\n🎯 使用 MCP & Skills 让 AI 对 Semi 了如指掌，如虎添翼 🚀\n组件\n主题\n设计转代码\n模板\n数据可视化\nNEW\n博客\nEN\n登录\n开始\nIntroduction 介绍\nGetting Started 快速开始\nOverview 组件总览\nAI Agent MCP/Skills\nNew\n设计协作\nCustomized Themes 定制主题\nDesign to Code 设计稿转代码\nDark Mode 暗色模式\nDesign Resources 设计资源\n体验增强\nAccessibility 无障碍\nInternationalization 国际化\nContent Guidelines 文案规范\n生态与帮助\nReact 19 适配\nFAQ 常见问题\nTailwind 搭配使用\nWeb components 适配\nChange Log 更新日志\nUpdate 从 1.x 到 2.0\nAI 组件\nAIComponent 能力介绍\nNew\nAIChatInput 聊天输入框\nNew\nAIChatDialogue AI对话\nNew\nSidebar 侧边信息栏\nNew\n基础\nTokens 设计变量\nLayout 布局\nGrid 栅格\nResizable 伸缩框\nButton 按钮\nFloatButton 悬浮按钮\nNew\nTypography 版式\nDivider 分割线\nIcon 图标\nSpace 间距\nPlus 组件\nChat 对话\nCodeHighlight 代码高亮\nMarkdown 渲染器\nDragMove 拖拽移动\nJsonViewer Json编辑器\nHotKeys 快捷键\nLottie 动画\nAudioPlayer 音频播放器\nVideoPlayer 视频播放器\n输入类\nAutoComplete 自动完成\nCascader 级联选择\nCheckbox 复选框\nColorPicker 颜色选",
+    "interaction": {
+      "pagination": "2"
+    }
+  }
+]

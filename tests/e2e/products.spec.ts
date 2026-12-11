@@ -41,14 +41,20 @@ test('按名称、SKU、分类和状态筛选，并区分库存状态', async ({
   await keyword.press('Enter')
   await expect(list.getByText('共 1 件商品')).toBeVisible()
   await keyword.fill('tech-')
+  const filterToggle = filters.getByRole('button', { name: '筛选', exact: true })
+  await expect(filters.getByRole('combobox', { name: '商品分类' })).toBeHidden()
+  await filterToggle.press('Enter')
+  await expect(filters.getByRole('combobox', { name: '商品分类' })).toBeFocused()
   await filters.getByRole('combobox', { name: '商品分类' }).click()
   await page.getByRole('option', { name: '数码配件' }).click()
   await filters.getByRole('combobox', { name: '商品状态' }).click()
   await page.getByRole('option', { name: /上架$/ }).click()
-  await filters.getByRole('button', { name: '搜索' }).click()
+  await expect(list.getByText('共 1 件商品')).toBeVisible()
+  await filters.getByRole('button', { name: '应用筛选' }).click()
+  await expect(filterToggle).toBeFocused()
   await expect(list.getByText('共 3 件商品')).toBeVisible()
   await expect(list.getByRole('row', { name: /TECH-002/ })).toHaveCount(0)
-  await filters.getByRole('button', { name: '重置' }).click()
+  await filters.getByRole('button', { name: '重置筛选' }).click()
   await expect(list.getByText('共 36 件商品')).toBeVisible()
 })
 
@@ -108,6 +114,37 @@ test('完成商品新增、编辑和删除，并校验 SKU、售价和库存', a
   await expect(row).toHaveCount(0)
   await expect(page.getByText('共 36 件商品')).toBeVisible()
 })
+
+for (const viewport of [{ width: 2184, height: 1269 }, { width: 390, height: 844 }]) {
+  test(`${viewport.width}px 勾选商品和取消选择时保持表格位置`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/products')
+    const list = page.getByRole('region', { name: '商品列表' })
+    const firstProduct = list.getByRole('checkbox', { name: '选择 燕麦色桌面收纳盒' })
+    const actions = list.getByRole('group', { name: '商品批量操作' })
+    await expect(firstProduct).toBeVisible()
+    await expect(list).toHaveAttribute('aria-busy', 'false')
+    await list.getByRole('button', { name: '筛选', exact: true }).click()
+
+    const header = list.getByRole('columnheader', { name: '商品名称' })
+    const row = list.getByRole('row', { name: /HOME-001/ })
+    const headerBefore = await header.boundingBox()
+    const rowBefore = await row.boundingBox()
+    if (viewport.width === 2184) expect((await list.boundingBox())?.width).toBe(1760)
+
+    await firstProduct.press('Space')
+    await expect(firstProduct).toBeChecked()
+    await expect(actions).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => header.boundingBox()).toEqual(headerBefore)
+    await expect.poll(() => row.boundingBox()).toEqual(rowBefore)
+
+    await actions.getByRole('button', { name: '取消选择' }).press('Enter')
+    await expect(firstProduct).toBeFocused()
+    await expect(firstProduct).not.toBeChecked()
+    await expect.poll(() => header.boundingBox()).toEqual(headerBefore)
+    await expect.poll(() => row.boundingBox()).toEqual(rowBefore)
+  })
+}
 
 test('批量上下架只作用于当前页所选商品，成功后清空选择', async ({ page }) => {
   await page.goto('/products')

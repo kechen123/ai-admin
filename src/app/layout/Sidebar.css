@@ -63,6 +63,11 @@
   cursor: pointer;
 }
 
+.admin-nav__link.admin-nav__group-toggle:not([data-current-branch='true']) {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-3);
+}
+
 .admin-nav__chevron {
   margin-inline-start: auto;
   transition: transform var(--motion-disclosure) var(--motion-ease-out);

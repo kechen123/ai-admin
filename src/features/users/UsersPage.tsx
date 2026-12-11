@@ -9,12 +9,11 @@ import { useDirectoryEditor } from '@/shared/directory/useDirectoryEditor'
 import { DirectoryDate, DirectoryStatus } from '@/shared/directory/DirectoryCells'
 import { DirectoryEmpty, DirectoryTable } from '@/shared/directory/DirectoryTable'
 import { DirectoryFilterBar } from '@/shared/directory/DirectoryFilters'
-import { DirectoryHeader } from '@/shared/directory/DirectoryHeader'
+import { DirectoryListActions } from '@/shared/directory/DirectoryListActions'
 import { RowActions } from '@/shared/directory/DirectoryRowActions'
 import { useDirectoryList } from '@/shared/directory/useDirectoryList'
 import { DirectoryDetails } from '@/shared/directory/DirectoryDetails'
 import { DirectorySortSelect } from '@/shared/directory/DirectorySortSelect'
-import { DirectoryViewSettings } from '@/shared/directory/DirectoryViewSettings'
 import { readViewQuery, saveViewQuery, useDirectoryPreferences } from '@/shared/directory/directoryViewPreference'
 import { useDirectoryWidth } from '@/shared/directory/useDirectoryWidth'
 import { useRecordLocation } from '@/shared/directory/useRecordLocation'
@@ -74,12 +73,11 @@ export function UsersPage() {
           <Avatar size="extra-small" aria-hidden="true" className="users-table__avatar">{name[0]}</Avatar>
           <span className="directory-row-name">
             <Link {...detail.link(row.id, name)}>{name}</Link>
-            {compact && !preferences.hidden.includes('email') ? <small>{row.email}</small> : null}
+            {!preferences.hidden.includes('email') ? <small title={row.email}>{row.email}</small> : null}
           </span>
         </span>
       ),
     },
-    { title: '邮箱', dataIndex: 'email', width: '24%', ellipsis: { showTitle: true } },
     {
       title: '部门', dataIndex: 'departmentName', width: 120, ellipsis: { showTitle: true },
       render: (departmentName: string | null) => (
@@ -105,7 +103,7 @@ export function UsersPage() {
     {
       title: '操作', key: 'actions', width: compact ? 105 : 126,
       render: (_value, user) => (
-        <RowActions name={user.name} disabled={list.isPlaceholderData}
+        <RowActions deleteInMenu name={user.name} disabled={list.isPlaceholderData}
           onEdit={can('users:update') ? (button) => editor.open(button, user) : undefined}
           onDelete={can('users:delete') ? (button) => confirmation.ask(button, {
             title: '删除用户', label: '删除', danger: true,
@@ -125,27 +123,32 @@ export function UsersPage() {
   ))
   const filtered = Boolean(query.keyword || query.status !== 'all')
 
+  const sort = <DirectorySortSelect entity="用户" query={query} options={sortOptions} size="default"
+    onChange={(next) => update({ ...next, page: 1 })} />
   return (
-    <>
-      <DirectoryHeader entity="用户" addRef={addRef}
-        tools={user ? <DirectoryViewSettings entity="用户" columns={optionalColumns} preferences={preferences}
-          getCurrentQuery={() => saveViewQuery(readCurrentQuery())}
-          onApply={(view) => update(readViewQuery(view.query, userStatusLabels))} /> : null}
-        onAdd={can('users:create') ? editor.open : undefined}
-        onReset={can('users:reset') ? (button) => confirmation.ask(button, {
-          title: '恢复用户演示数据', label: '恢复', danger: true,
-          description: '恢复后，当前浏览器中的用户演示数据将还原为初始记录（保留现有的角色与部门配置）。',
-          run: async () => {
-            await resetUsers()
-            await refresh()
-            return '已恢复用户演示数据'
-          },
-        }) : undefined} />
-      <DirectoryFilterBar entity="用户" keywordLabel="姓名或邮箱" applied={query} statuses={userStatusLabels} showApplied
-        onApply={(filters) => update({ ...filters, page: 1 })} />
+    <div className="directory-standard-page">
+      <h1 className="directory-standard-page__title">用户管理</h1>
       <DirectoryTable entity="用户" totalLabel="位用户" total={list.isError ? undefined : list.data?.total}
         sectionRef={sectionRef} sticky compactRows={preferences.compact}
-        toolbar={<DirectorySortSelect entity="用户" query={query} options={sortOptions} onChange={(sort) => update({ ...sort, page: 1 })} />}
+        header={<DirectoryFilterBar entity="用户" keywordLabel="姓名或邮箱" applied={query} statuses={userStatusLabels}
+          showApplied onApply={(filters) => update({ ...filters, page: 1 })}
+          tools={<DirectoryListActions entity="用户" sort={sort} addRef={addRef}
+            viewSettings={user ? {
+              columns: optionalColumns,
+              preferences,
+              getCurrentQuery: () => saveViewQuery(readCurrentQuery()),
+              onApply: (view) => update(readViewQuery(view.query, userStatusLabels)),
+            } : undefined}
+            onAdd={can('users:create') ? editor.open : undefined}
+            onReset={can('users:reset') ? (button) => confirmation.ask(button, {
+              title: '恢复用户演示数据', label: '恢复', danger: true,
+              description: '恢复后，当前浏览器中的用户演示数据将还原为初始记录（保留现有的角色与部门配置）。',
+              run: async () => {
+                await resetUsers()
+                await refresh()
+                return '已恢复用户演示数据'
+              },
+            }) : undefined} />} />}
         query={query} busy={list.isFetching} onPage={(page) => update({ page })}
         onPageSize={(pageSize) => update({ page: 1, pageSize })}>
         <Table className={compact ? 'users-table__grid directory-grid--narrow' : 'users-table__grid'} rowKey="id" size="small" columns={columns}
@@ -169,6 +172,6 @@ export function UsersPage() {
         roles={roleOptions.data?.roles ?? []}
         {...editor.editorProps} />
       {confirmation.dialog}
-    </>
+    </div>
   )
 }
