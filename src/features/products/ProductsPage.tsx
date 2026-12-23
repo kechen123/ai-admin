@@ -16,6 +16,7 @@ import { DirectoryFilterBar } from '@/shared/directory/DirectoryFilters'
 import { RowActions } from '@/shared/directory/DirectoryRowActions'
 import { DirectoryListActions } from '@/shared/directory/DirectoryListActions'
 import { useDirectoryList } from '@/shared/directory/useDirectoryList'
+import { ImagePreviewTrigger } from '@/shared/images/ImagePreviewTrigger'
 import { ProductEditor } from './ProductEditor'
 import { ProductDetails } from './ProductDetails'
 import { DirectorySortSelect } from '@/shared/directory/DirectorySortSelect'
@@ -38,13 +39,18 @@ const sortOptions = [
   { value: 'status:asc', label: '先看已上架' }, { value: 'status:desc', label: '先看已下架' },
 ]
 
-function ProductThumbnail({ source }: { source?: string }) {
+function ProductThumbnail({ source, name }: { source?: string; name: string }) {
   const [failed, setFailed] = useState<string>()
+  if (source && source !== failed) {
+    return (
+      <ImagePreviewTrigger image={{ src: source, alt: `${name}封面` }} className="products-table__thumbnail">
+        <img src={source} alt="" loading="lazy" width="40" height="40" onError={() => setFailed(source)} />
+      </ImagePreviewTrigger>
+    )
+  }
   return (
     <span className="products-table__thumbnail" aria-hidden="true">
-      {source && source !== failed
-        ? <img src={source} alt="" loading="lazy" width="40" height="40" onError={() => setFailed(source)} />
-        : <ImageIcon size={18} />}
+      <ImageIcon size={18} />
     </span>
   )
 }
@@ -171,7 +177,7 @@ export function ProductsPage() {
   const columns: ColumnProps<ManagedProduct>[] = [
     { title: '商品名称', dataIndex: 'name', render: (name: string, product: ManagedProduct) => (
       <div className="products-table__identity">
-        {!compact ? <ProductThumbnail source={product.coverImage} /> : null}
+        {!compact ? <ProductThumbnail source={product.coverImage} name={name} /> : null}
         <div className="products-table__name">
           <Link {...detail.link(product.id, name)} title={name}>{name}</Link>
           {hidden.includes('sku') ? null : <span title={product.sku}>{product.sku}</span>}

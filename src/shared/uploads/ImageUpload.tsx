@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Eye, ImagePlus, Plus, X } from 'lucide-react'
+import { ImageViewer } from '@/shared/images/ImageViewer'
 import { UploadImage } from './UploadImage'
 import './uploads.css'
 
@@ -21,7 +22,7 @@ export function ImageUpload({ id, label, value, onChange, disabled, accept, hint
   removeLabel = '移除图片', prepareImage, onPendingChange }: ImageUploadProps) {
   const input = useRef<HTMLInputElement>(null)
   const tile = useRef<HTMLButtonElement>(null)
-  const preview = useRef<HTMLDialogElement>(null)
+  const [preview, setPreview] = useState<{ source: string; trigger: HTMLButtonElement } | null>(null)
   const active = useRef<AbortController>(null)
   const pendingListener = useRef(onPendingChange)
   const hintId = useId()
@@ -31,6 +32,7 @@ export function ImageUpload({ id, label, value, onChange, disabled, accept, hint
   const [dragging, setDragging] = useState(false)
   const blocked = disabled || pending
   const tileLabel = value ? '查看大图' : '选择图片'
+  if (preview && preview.source !== value) setPreview(null)
 
   useEffect(() => { pendingListener.current = onPendingChange }, [onPendingChange])
 
@@ -85,7 +87,7 @@ export function ImageUpload({ id, label, value, onChange, disabled, accept, hint
           aria-label={tileLabel} title={tileLabel} aria-describedby={error ? `${hintId} ${errorId}` : hintId}
           aria-haspopup={value ? 'dialog' : undefined} aria-busy={pending} data-filled={Boolean(value)}
           data-dragging={dragging && !blocked}
-          onClick={() => value ? preview.current?.showModal() : input.current?.click()}>
+          onClick={(event) => value ? setPreview({ source: value, trigger: event.currentTarget }) : input.current?.click()}>
           {value ? <>
             <UploadImage source={value} alt={`${label}缩略图`} />
             <span className="image-upload__preview-hint" aria-hidden="true"><Eye size={14} />预览</span>
@@ -114,19 +116,8 @@ export function ImageUpload({ id, label, value, onChange, disabled, accept, hint
       <p id={hintId} className="upload-hint">{hint}</p>
       {pending ? <p className="upload-hint" role="status">正在处理图片…</p> : null}
       {error ? <p id={errorId} className="upload-error" role="alert">{error}</p> : null}
-      {value ? <dialog ref={preview} className="image-upload__lightbox" aria-label={`${label}预览`}
-        onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close() }}
-        onKeyDown={(event) => {
-          // 由预览响应 Esc，避免同时触发商品编辑抽屉的关闭。
-          if (event.key === 'Escape') event.stopPropagation()
-        }}
-        onClose={() => tile.current?.focus({ preventScroll: true })}>
-        <button type="button" className="image-upload__icon-button image-upload__close" aria-label="关闭图片预览"
-          onClick={() => preview.current?.close()}>
-          <X size={24} aria-hidden="true" />
-        </button>
-        <UploadImage source={value} alt={`${label}大图`} />
-      </dialog> : null}
+      {preview ? <ImageViewer images={[{ src: preview.source, alt: `${label}大图` }]} label={`${label}预览`}
+        returnFocusTo={preview.trigger} onClose={() => setPreview(null)} /> : null}
     </div>
   )
 }

@@ -351,9 +351,23 @@ test('商品表单保存封面、日期和销售设置，编辑时可清除封�
   await expect(form).toBeHidden()
 
   await page.reload()
+  const listPreviewTrigger = page.getByRole('button', { name: '预览演示咖啡杯封面' })
+  await listPreviewTrigger.click()
+  const listPreview = page.getByRole('dialog', { name: '预览演示咖啡杯封面' })
+  await expect(listPreview.getByRole('img', { name: '演示咖啡杯封面' })).toBeVisible()
+  await listPreview.getByRole('button', { name: '关闭图片预览' }).click()
+  await expect(listPreviewTrigger).toBeFocused()
   await page.getByRole('link', { name: '查看详情 演示咖啡杯' }).click()
   const detail = page.getByRole('dialog', { name: '商品详情' })
   await expect(detail.getByRole('img', { name: '演示咖啡杯封面' })).toBeVisible()
+  const detailPreviewTrigger = detail.getByRole('button', { name: '预览演示咖啡杯封面' })
+  await detailPreviewTrigger.click()
+  const detailPreview = page.getByRole('dialog', { name: '预览演示咖啡杯封面' })
+  await detailPreview.getByRole('button', { name: '放大', exact: true }).click()
+  await expect(detailPreview.getByLabel('缩放比例')).toHaveText('120%')
+  await page.keyboard.press('Escape')
+  await expect(detailPreview).toBeHidden()
+  await expect(detailPreviewTrigger).toBeFocused()
   for (const value of ['2027-01-10', '门店自提', '线上商城、企业采购', '已开启', '新品']) {
     await expect(detail.getByText(value, { exact: true })).toBeVisible()
   }

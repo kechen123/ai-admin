@@ -63,6 +63,13 @@ tests/e2e/<business>.spec.ts   Playwright E2E（按业务一个文件）
 
 - `src/shared/uploads/ImageUpload.tsx` 通过 `value` 和 `onChange` 接进业务表单，`prepareImage` 决定如何读取、转换或上传图片。真实上传可在回调中返回接口给出的图片 URL，业务侧按接口保存资源标识。
 - `src/shared/uploads/FileUpload.tsx` 支持多选、拖放、格式与大小限制，文件行展示文件名、大小、进度和处理结果，支持移除与失败重试。业务通过 `uploadFile(file, { signal, onProgress })` 传入请求，并可用 `onChange` 读取列表变化。设计系统中的示例在本机读取文件。
+- 可点击的单图用 `src/shared/images/ImagePreviewTrigger.tsx` 包住现有缩略图，`image.src` 可单独传原图地址。多图预览传 `images` 与 `initialIndex` 给 `ImageViewer`，关闭时焦点回到 `returnFocusTo`。商品演示使用现有封面地址，显示精度取决于保存的图片尺寸。
+
+### 常用组件示例
+
+- 图标集合（`/design-system/icons`）收录常用 Lucide 图标，可按分类或中英文搜索并复制具名导入和 JSX 写法。
+- 富文本编辑器（`/design-system/rich-text`）使用 `src/shared/rich-text/RichTextEditor.tsx`。由调用方通过 `value` 和 `onChange` 接收 HTML，详情可复用 `readOnly` 展示。示例图片通过 HTTP 或 HTTPS 地址插入，保存由接入的业务负责。
+- JSON 编辑器（`/design-system/json`）使用 Semi `JsonViewer`，示例展示语法校验、格式化、查找和复制。Semi 的 `value` 作为编辑器初始内容，实时内容通过 `onChange` 读取。
 
 ### 分类树筛选约定（Phase 3）
 

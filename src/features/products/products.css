@@ -71,6 +71,8 @@
 }
 
 .products-table__thumbnail img { object-fit: cover; }
+button.products-table__thumbnail { padding: 0; cursor: zoom-in; }
+button.products-table__thumbnail:hover { border-color: var(--color-primary); }
 
 .products-table__name a {
   font-weight: var(--font-weight-medium);

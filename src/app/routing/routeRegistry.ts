@@ -1,4 +1,4 @@
-import { BookOpen, Building2, FolderTree, House, ListChecks, Package, Palette, ScrollText, Shield, Users } from 'lucide-react'
+import { BookOpen, Building2, FileJson, FolderTree, House, ListChecks, Package, Palette, ScrollText, Shapes, Shield, TextCursorInput, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { matchRoutes } from 'react-router-dom'
 import type { Permission } from '@/app/auth/permissions'
@@ -30,6 +30,9 @@ export const appRoutes = [
   { id: 'products', path: '/products', title: '商品管理', icon: Package, permission: 'products:view', demoDirectory: '商品' },
   { id: 'categories', path: '/categories', title: '分类管理', icon: FolderTree, permission: 'categories:view', demoDirectory: '分类' },
   { id: 'design-system', path: '/design-system', title: '设计系统', icon: Palette, permission: 'design-system:view' },
+  { id: 'component-icons', path: '/design-system/icons', title: '图标集合', icon: Shapes, permission: 'design-system:view' },
+  { id: 'component-rich-text', path: '/design-system/rich-text', title: '富文本编辑器', icon: TextCursorInput, permission: 'design-system:view' },
+  { id: 'component-json', path: '/design-system/json', title: 'JSON 编辑器', icon: FileJson, permission: 'design-system:view' },
   { id: 'roles', path: '/system/roles', title: '角色管理', icon: Shield, permission: 'roles:view', demoDirectory: '角色' },
   { id: 'departments', path: '/system/departments', title: '部门管理', icon: Building2, permission: 'departments:view', demoDirectory: '部门' },
   { id: 'menus', path: '/system/menus', title: '菜单管理', icon: ListChecks, permission: 'menus:view', demoDirectory: '菜单' },

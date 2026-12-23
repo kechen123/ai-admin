@@ -1,0 +1,79 @@
+.image-viewer {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--color-image-viewer-backdrop);
+  color: var(--color-on-image-overlay);
+}
+
+.image-viewer[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.image-viewer::backdrop { background: var(--color-image-viewer-backdrop); }
+
+.image-viewer__header,
+.image-viewer__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-image-overlay);
+}
+
+.image-viewer__header { justify-content: space-between; }
+.image-viewer__toolbar { justify-content: center; flex-wrap: wrap; }
+.image-viewer__navigation { display: flex; gap: var(--space-1); }
+
+.image-viewer__caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.image-viewer__caption span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.image-viewer__caption span + span { flex: none; font-variant-numeric: tabular-nums; }
+
+.image-viewer__button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: max(44px, var(--control-height));
+  block-size: max(44px, var(--control-height));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.image-viewer__button:enabled:hover { background: var(--color-image-action-hover); }
+.image-viewer__button:disabled { opacity: 0.45; cursor: default; }
+.image-viewer__button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
+.image-viewer__scale { min-inline-size: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
+
+.image-viewer__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.image-viewer__image {
+  position: absolute;
+  max-inline-size: none;
+  max-block-size: none;
+  user-select: none;
+}
+
+.image-viewer__image[data-pannable='true'] { cursor: grab; }
+.image-viewer__image[data-pannable='true']:active { cursor: grabbing; }
+.image-viewer__message { display: flex; gap: var(--space-2); align-items: center; text-align: center; }

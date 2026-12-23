@@ -2,6 +2,7 @@ import { Tag } from '@douyinfe/semi-ui-19'
 import { DirectoryDetails } from '@/shared/directory/DirectoryDetails'
 import type { DirectoryDetailsLocation } from '@/shared/directory/DirectoryDetails'
 import { DirectoryDate, DirectoryStatus } from '@/shared/directory/DirectoryCells'
+import { ImagePreviewTrigger } from '@/shared/images/ImagePreviewTrigger'
 import { UploadImage } from '@/shared/uploads/UploadImage'
 import { fetchProduct } from './productsApi'
 import { productCategoryLabel, productChannelLabels, productDeliveryLabels, productDetailKey, productPrice, productStatusLabels } from './productModel'
@@ -12,7 +13,10 @@ export function ProductDetails(location: DirectoryDetailsLocation) {
       {(product) => <>
         {product.coverImage ? <div className="product-detail__cover">
           <dt>商品封面</dt><dd className="image-upload__preview">
-            <UploadImage source={product.coverImage} alt={`${product.name}封面`} />
+            <ImagePreviewTrigger image={{ src: product.coverImage, alt: `${product.name}封面` }}
+              className="image-upload__preview-trigger">
+              <UploadImage source={product.coverImage} alt={`${product.name}封面`} />
+            </ImagePreviewTrigger>
           </dd>
         </div> : null}
         <div><dt>SKU</dt><dd>{product.sku}</dd></div>

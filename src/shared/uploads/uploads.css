@@ -121,68 +121,6 @@
   }
 }
 
-.image-upload__lightbox {
-  position: fixed;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  max-inline-size: none;
-  max-block-size: none;
-  margin: 0;
-  padding: calc(var(--space-10) + var(--space-4)) var(--space-4);
-  border: 0;
-  background: transparent;
-}
-
-.image-upload__lightbox[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-.image-upload__lightbox::backdrop { background: var(--color-image-viewer-backdrop); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .image-upload__lightbox {
-    opacity: 0;
-    transition: opacity var(--motion-disclosure) var(--motion-ease-out),
-      display var(--motion-disclosure) allow-discrete, overlay var(--motion-disclosure) allow-discrete;
-  }
-
-  .image-upload__lightbox[open] { opacity: 1; }
-  .image-upload__lightbox::backdrop {
-    opacity: 0;
-    transition: opacity var(--motion-disclosure) var(--motion-ease-out),
-      display var(--motion-disclosure) allow-discrete, overlay var(--motion-disclosure) allow-discrete;
-  }
-
-  .image-upload__lightbox[open]::backdrop { opacity: 1; }
-
-  @starting-style {
-    .image-upload__lightbox[open], .image-upload__lightbox[open]::backdrop { opacity: 0; }
-  }
-}
-
-.image-upload__close {
-  inset-block-start: var(--space-3);
-  inset-inline-end: var(--space-3);
-  inline-size: var(--space-10);
-  block-size: var(--space-10);
-}
-
-.image-upload__lightbox .semi-image {
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: center;
-  pointer-events: none;
-}
-
-.image-upload__lightbox .upload-image__photo {
-  inline-size: auto;
-  block-size: auto;
-  max-inline-size: 100%;
-  max-block-size: 100%;
-  border-radius: var(--radius-sm);
-  pointer-events: auto;
-}
-
-.image-upload__lightbox .upload-image__fallback { color: var(--color-on-image-overlay); }
-
 .image-upload__preview {
   display: grid;
   place-items: center;
@@ -194,6 +132,16 @@
 }
 
 .image-upload__preview .semi-image { min-inline-size: 0; min-block-size: 0; }
+.image-upload__preview-trigger {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.image-upload__preview-trigger:focus-visible { outline-offset: -3px; }
 .upload-image__photo { object-fit: contain; }
 .image-upload__tile .upload-image__photo { object-fit: cover; }
 

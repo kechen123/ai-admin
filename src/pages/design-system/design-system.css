@@ -125,23 +125,6 @@
   font-size: var(--font-size-sm);
 }
 
-.ds-gallery__close {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-
-.semi-image-preview.ds-gallery-preview {
-  background-color: var(--color-text-1);
-}
-
 .ds-badge-label {
   display: inline-block;
   padding: var(--space-1) var(--space-2);
