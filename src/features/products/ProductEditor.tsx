@@ -1,26 +1,41 @@
 import { isCalendarDate } from '@/shared/lib/validation'
-import { useState } from 'react'
-import { Form } from '@douyinfe/semi-ui-19'
+import { useMemo, useState } from 'react'
+import { Button, Form } from '@douyinfe/semi-ui-19'
+import type { CategoryNode } from '@/features/categories/categoryHierarchy'
 import { DirectoryEditor, DirectoryFormSelect } from '@/shared/directory/DirectoryEditor'
 import type { EditorStateProps } from '@/shared/directory/DirectoryEditor'
 import { textRule } from '@/shared/directory/directoryValidation'
 import { ProductCoverField } from './ProductCoverField'
-import { productCategories, productChannelLabels, productDeliveryLabels, productStatusLabels, productTagLength, productTagLimit, validPrice, validProductTags, validStock } from './productModel'
+import { productCategoryLabel, productChannelLabels, productDeliveryLabels, productStatusLabels, productTagLength, productTagLimit, validPrice, validProductTags, validStock } from './productModel'
 import type { ManagedProduct, ProductFields } from './productModel'
 
-const categoryOptions = productCategories.map((value) => ({ value, label: value }))
 const statusOptions = Object.entries(productStatusLabels).map(([value, label]) => ({ value, label }))
 const channelOptions = Object.entries(productChannelLabels).map(([value, label]) => ({ value, label }))
 const deliveryOptions = Object.entries(productDeliveryLabels).map(([value, label]) => ({ value, label }))
 
+interface ProductCategoryOption {
+  key: string
+  value: string
+  label: string
+  path: string
+  children?: ProductCategoryOption[]
+}
+
+function categoryOptions(nodes: readonly CategoryNode[], parentPath?: string): ProductCategoryOption[] {
+  return nodes.map(({ id, name, children }) => {
+    const path = parentPath ? `${parentPath} / ${name}` : name
+    return { key: id, value: id, label: name, path, children: children.length ? categoryOptions(children, path) : undefined }
+  })
+}
+
 function normalize(values: {
-  name: string; sku: string; category: string; price: string; stock: string | number; status: string; notes: string;
+  name: string; sku: string; categoryId: string; price: string; stock: string | number; status: string; notes: string;
   coverImage: string; restockDate: string; delivery: string; salesChannels: string[]; featured: boolean; tags: string[]
 }): ProductFields {
   return {
     name: values.name.trim(),
     sku: values.sku.trim(),
-    category: values.category as ProductFields['category'],
+    categoryId: values.categoryId || undefined,
     price: Number(values.price),
     stock: Number(values.stock),
     status: values.status as ProductFields['status'],
@@ -35,12 +50,23 @@ function normalize(values: {
   }
 }
 
-export function ProductEditor({ product, ...props }: EditorStateProps<ProductFields> & {
+export function ProductEditor({ product, categories, categoryStatus, retryCategories, ...props }: EditorStateProps<ProductFields> & {
   product?: ManagedProduct
+  categories: readonly CategoryNode[]
+  categoryStatus: 'loading' | 'error' | 'ready' | 'unavailable'
+  retryCategories: () => void
 }) {
   const [processingImage, setProcessingImage] = useState(false)
+  const options = useMemo(() => categoryOptions(categories), [categories])
+  const categoryReady = categoryStatus === 'ready' && options.length > 0
+  const previousCategory = product?.categoryTrail?.length ? productCategoryLabel(product.categoryTrail) : product?.category
+  const categoryPlaceholder = previousCategory || (categoryStatus === 'loading' ? '正在加载商品分类…' : '请选择商品分类')
+  const categoryHelp = categoryStatus === 'error' ? (
+    <span role="alert">商品分类加载失败。<Button size="small" theme="borderless" onClick={retryCategories}>重试</Button></span>
+  ) : categoryStatus === 'unavailable' ? '当前账号没有查看分类的权限。'
+    : categoryStatus === 'ready' && !options.length ? '分类管理中暂无分类。' : undefined
   const initial = {
-    name: product?.name ?? '', sku: product?.sku ?? '', category: product?.category ?? '',
+    name: product?.name ?? '', sku: product?.sku ?? '', categoryId: product?.categoryId ?? '',
     price: product ? String(product.price) : '', stock: product?.stock ?? '', status: product?.status ?? 'unlisted',
     notes: product?.notes ?? '', coverImage: product?.coverImage ?? '', restockDate: product?.restockDate ?? '',
     delivery: product?.delivery ?? 'shipping', salesChannels: product?.salesChannels ?? [], featured: product?.featured ?? false,
@@ -48,7 +74,8 @@ export function ProductEditor({ product, ...props }: EditorStateProps<ProductFie
   }
 
   return (
-    <DirectoryEditor {...props} initial={initial} normalize={normalize} width="min(640px, 100vw)" inputPending={processingImage}>
+    <DirectoryEditor {...props} initial={initial} normalize={normalize} width="min(640px, 100vw)"
+      inputPending={processingImage || (!props.editing && !categoryReady)}>
       <div className="products-editor">
         <fieldset className="products-editor__section">
           <legend>商品资料</legend>
@@ -57,8 +84,10 @@ export function ProductEditor({ product, ...props }: EditorStateProps<ProductFie
           <div className="products-editor__pair">
             <Form.Input field="sku" label="SKU" placeholder="请输入 SKU"
               rules={[{ ...textRule('请输入 SKU。', Boolean), required: true }]} />
-            <DirectoryFormSelect field="category" label="分类" placeholder="请选择分类" optionList={categoryOptions}
-              rules={[{ required: true, message: '请选择分类' }]} />
+            <Form.TreeSelect field="categoryId" label={{ text: '分类', required: true }} placeholder={categoryPlaceholder}
+              treeData={options} filterTreeNode searchPlaceholder="搜索分类" disabled={!categoryReady}
+              extraText={categoryHelp} treeNodeLabelProp="path"
+              rules={[{ required: !props.editing, message: '请选择分类' }]} />
           </div>
           <ProductCoverField field="coverImage" label="商品封面" onPendingChange={setProcessingImage} />
           <Form.TagInput field="tags" label="商品标签" placeholder="输入标签后按 Enter" aria-label="商品标签"

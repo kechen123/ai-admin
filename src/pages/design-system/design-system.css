@@ -266,15 +266,6 @@
   padding-inline: var(--space-3);
 }
 
-.ds-table-wrap .semi-table-thead > .semi-table-row > .semi-table-row-head {
-  height: var(--table-heading-height);
-  background: var(--color-bg-subtle);
-}
-
-.ds-table-wrap .semi-table-tbody > .semi-table-row > .semi-table-row-cell {
-  height: var(--table-row-height);
-}
-
 .ds-table-empty {
   display: flex;
   flex-direction: column;

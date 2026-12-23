@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Button, Dropdown } from '@douyinfe/semi-ui-19'
+import { ChevronDown } from 'lucide-react'
 import { preventDuplicateMenuActivation } from './directoryFocus'
 import './directory.css'
 
@@ -16,7 +17,7 @@ export function RowActions({ name, disabled, extra, onEdit, onDelete, deleteInMe
 }) {
   const more = useRef<HTMLSpanElement>(null)
   return (
-    <div className="directory-table__actions">
+    <div className={deleteInMenu ? 'directory-table__actions directory-table__actions--menu' : 'directory-table__actions'}>
       {onEdit ? (
         <Button theme="borderless" aria-label={`编辑 ${name}`} disabled={disabled}
           onClick={(event) => onEdit(event.currentTarget)}>编辑</Button>
@@ -32,8 +33,8 @@ export function RowActions({ name, disabled, extra, onEdit, onDelete, deleteInMe
               }}>删除</Dropdown.Item>
             </Dropdown.Menu>
           }>
-            <Button theme="borderless" type="tertiary" aria-label={`更多操作 ${name}`} disabled={disabled}
-              onKeyDown={preventDuplicateMenuActivation}>更多</Button>
+            <Button theme="borderless" type="primary" aria-label={`更多操作 ${name}`} disabled={disabled}
+              onKeyDown={preventDuplicateMenuActivation}>更多<ChevronDown size={14} aria-hidden="true" /></Button>
           </Dropdown>
         </span>
       ) : (

@@ -61,7 +61,7 @@ export function DirectoryFilterBar<V extends string = never>({ entity, keywordLa
 
   const search = (
     <Input className="directory-filters__keyword" aria-label={keywordLabel} placeholder={`搜索${keywordLabel}`}
-        prefix={<Search size={15} aria-hidden="true" />} value={keyword}
+        prefix={<Search size={16} aria-hidden="true" />} value={keyword}
         onChange={(value) => setDraft((current) => ({ ...current, keyword: value }))} showClear />
   )
   const fields = (

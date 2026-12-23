@@ -3,6 +3,11 @@ import type { ManagedProduct } from '@/features/products/productModel'
 
 type SeedEntry = [name: string, sku: string, categoryIndex: number, price: number, stock: number]
 
+// 仅演示种子使用本地封面，沿用上传组件校验的 WebP Data URL。
+const covers = import.meta.glob<string>('./covers/*.webp', {
+  eager: true, query: '?inline', import: 'default',
+})
+
 const entries: SeedEntry[] = [
   ['燕麦色桌面收纳盒', 'HOME-001', 2, 49.90, 0],
   ['65W 氮化镓充电器', 'TECH-001', 1, 169, 4],
@@ -46,6 +51,7 @@ export const productSeed: ManagedProduct[] = entries.map(([name, sku, category, 
   id: `product-${index + 1}`,
   name, sku, category: productCategories[category], price, stock,
   status: index % 4 === 2 ? 'unlisted' : 'listed',
+  coverImage: covers[`./covers/${sku}.webp`],
   notes: '',
   updatedAt: new Date(Date.UTC(2026, 10, 17, 8, 0) - index * 3_600_000).toISOString(),
 }))

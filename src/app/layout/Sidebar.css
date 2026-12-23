@@ -21,8 +21,8 @@
   height: var(--topbar-height);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-4);
+  gap: var(--space-3);
+  padding: 0 var(--space-5);
   border-bottom: 1px solid var(--color-border);
   overflow: hidden;
 }
@@ -33,7 +33,7 @@
 }
 
 .admin-sidebar__name {
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-1);
   white-space: nowrap;
@@ -42,11 +42,11 @@
 .admin-nav {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-3) var(--space-1);
+  padding: var(--space-3);
 }
 
 .admin-nav__item {
-  padding: 2px var(--space-2);
+  padding-block: 2px;
 }
 
 .admin-nav__group {
@@ -63,9 +63,9 @@
   cursor: pointer;
 }
 
-.admin-nav__link.admin-nav__group-toggle:not([data-current-branch='true']) {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-3);
+.admin-shell--collapsed .admin-sidebar__brand {
+  justify-content: center;
+  padding: 0;
 }
 
 .admin-nav__chevron {
@@ -99,7 +99,7 @@
 }
 
 .admin-shell:not(.admin-shell--collapsed) .admin-nav__child-list {
-  padding-inline-start: var(--space-3);
+  padding-inline-start: var(--space-5);
 }
 
 .admin-shell--collapsed .admin-nav__children {
@@ -114,7 +114,7 @@
 .admin-nav__link {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   height: var(--nav-item-height);
   padding: 0 var(--space-3);
   border-radius: var(--radius);
@@ -122,6 +122,12 @@
   font-size: var(--font-size-body);
   white-space: nowrap;
   transition: background-color var(--motion-feedback) ease, color var(--motion-feedback) ease;
+}
+
+.admin-nav > .admin-nav__item > :where(.admin-nav__link),
+.admin-nav__link.admin-nav__group-toggle {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-1);
 }
 
 .admin-nav__link svg {
@@ -138,7 +144,7 @@
   color: var(--color-text-1);
 }
 
-.admin-nav__link--active,
+.admin-nav .admin-nav__link--active,
 .admin-nav__link--active:hover,
 .admin-nav__group-toggle[data-current-branch='true'] {
   background: var(--color-primary-light);
@@ -153,16 +159,16 @@
 
 .admin-sidebar__footer {
   flex: none;
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--color-border);
 }
 
 .admin-sidebar__toggle {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   width: 100%;
-  height: var(--control-height);
+  height: var(--nav-item-height);
   padding: 0 var(--space-3);
   border: none;
   border-radius: var(--radius);
@@ -195,7 +201,7 @@
 
 @media (max-width: 700px) {
   .admin-shell:not(.admin-shell--collapsed) .admin-sidebar {
-    width: min(var(--sidebar-width), 38vw);
+    width: min(var(--sidebar-width), 80vw);
   }
 
   .admin-shell:not(.admin-shell--collapsed) .admin-nav__item {

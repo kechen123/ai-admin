@@ -101,7 +101,7 @@ export function AdminLayout() {
             <GlobalSearch tree={tree} loading={loading} main={main} />
             {user && favoritePath ? (
               <Button theme="borderless" type="tertiary" aria-label={bookmarked ? '取消收藏当前页面' : '收藏当前页面'}
-                aria-pressed={bookmarked} icon={<Star size={17} aria-hidden="true" />}
+                aria-pressed={bookmarked} icon={<Star size={18} aria-hidden="true" />}
                 onClick={() => toggleFavoritePage(user.id, favoritePath)} />
             ) : null}
             <AccountMenu />

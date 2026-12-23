@@ -4,7 +4,7 @@ import type { DirectoryDetailsLocation } from '@/shared/directory/DirectoryDetai
 import { DirectoryDate, DirectoryStatus } from '@/shared/directory/DirectoryCells'
 import { UploadImage } from '@/shared/uploads/UploadImage'
 import { fetchProduct } from './productsApi'
-import { productChannelLabels, productDeliveryLabels, productDetailKey, productPrice, productStatusLabels } from './productModel'
+import { productCategoryLabel, productChannelLabels, productDeliveryLabels, productDetailKey, productPrice, productStatusLabels } from './productModel'
 
 export function ProductDetails(location: DirectoryDetailsLocation) {
   return (
@@ -17,7 +17,7 @@ export function ProductDetails(location: DirectoryDetailsLocation) {
         </div> : null}
         <div><dt>SKU</dt><dd>{product.sku}</dd></div>
         <div><dt>状态</dt><dd><DirectoryStatus active={product.status === 'listed'}>{productStatusLabels[product.status]}</DirectoryStatus></dd></div>
-        <div><dt>分类</dt><dd>{product.category}</dd></div>
+        <div><dt>分类</dt><dd>{product.categoryTrail?.length ? productCategoryLabel(product.categoryTrail) : product.category}</dd></div>
         <div><dt>库存</dt><dd className="directory-table__number">{product.stock}</dd></div>
         <div><dt>售价</dt><dd className="directory-table__number">{productPrice.format(product.price)}</dd></div>
         <div><dt>更新时间</dt><dd><DirectoryDate value={product.updatedAt} /></dd></div>

@@ -18,7 +18,7 @@ import { DirectorySortSelect } from '@/shared/directory/DirectorySortSelect'
 import { readViewQuery, saveViewQuery, useDirectoryPreferences } from '@/shared/directory/directoryViewPreference'
 import { useDirectoryWidth } from '@/shared/directory/useDirectoryWidth'
 import { useRecordLocation } from '@/shared/directory/useRecordLocation'
-import { deleteCategory, fetchCategories, fetchCategory, fetchCategoryTree, saveCategory } from './categoriesApi'
+import { categoryListKey, categoryTreeKey, deleteCategory, fetchCategories, fetchCategory, fetchCategoryTree, saveCategory } from './categoriesApi'
 import { categoryConditions, categoryStatusLabels, rootParentLabel } from './categoryModel'
 import type { CategoryRow, TreeScenario } from './categoryModel'
 import { buildCategoryTree } from './categoryHierarchy'
@@ -26,8 +26,7 @@ import { CategoryEditor } from './CategoryEditor'
 import { CategoryTree } from './CategoryTree'
 import './categories.css'
 
-const listKey = 'demo-categories'
-const detailKey = [listKey, 'detail']
+const detailKey = [categoryListKey, 'detail']
 const stackedTree = '(max-width: 1000px)'
 const optionalColumns = { id: 'ID', code: '分类编码', parentName: '上级分类', sortOrder: '排序值', updatedAt: '更新时间' }
 const sortOptions = [
@@ -51,13 +50,13 @@ export function CategoriesPage() {
   const treeScenario: TreeScenario = new URLSearchParams(useLocation().search).get('treeScenario') === 'error' ? 'error' : 'normal'
   // 与列表共享缓存前缀、独立查询键：refresh 会同时刷新列表与树；树的演示失败条件独立于列表 scenario
   const tree = useQuery({
-    queryKey: [listKey, 'tree', treeScenario],
+    queryKey: categoryTreeKey(treeScenario),
     queryFn: ({ signal }) => fetchCategoryTree(treeScenario, signal),
     retry: false,
   })
   const categories = tree.data?.categories
   const { query, list, update, readCurrentQuery, refresh } = useTreeDirectoryList({
-    key: listKey, fetchList: fetchCategories, statuses: categoryStatusLabels, conditions: categoryConditions,
+    key: categoryListKey, fetchList: fetchCategories, statuses: categoryStatusLabels, conditions: categoryConditions,
     nodes: categories, treeReady: tree.isSuccess, detailOpen: Boolean(detail.id),
   })
   const editor = useDirectoryEditor('分类', saveCategory, refresh, addRef)

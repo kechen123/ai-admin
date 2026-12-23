@@ -4,6 +4,9 @@ import type { ListQuery, ListResult } from '@/shared/query/listQuery'
 import { categoriesUrl } from './categoryModel'
 import type { CategoryFields, CategoryRow, ManagedCategory, TreeScenario } from './categoryModel'
 
+export const categoryListKey = 'demo-categories'
+export const categoryTreeKey = (scenario: TreeScenario) => [categoryListKey, 'tree', scenario]
+
 export function fetchCategories(query: ListQuery & { nodeId: string }, signal: AbortSignal) {
   return apiRequest<ListResult<CategoryRow>>(`${categoriesUrl}?${listSearchParams(query)}`, { signal })
 }

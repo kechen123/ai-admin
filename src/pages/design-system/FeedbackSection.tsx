@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Avatar, Badge, Button, Notification, Progress, Skeleton, Spin } from '@douyinfe/semi-ui-19'
+import { Avatar, Badge, Button, Notification, Progress, Skeleton, Spin, Tag } from '@douyinfe/semi-ui-19'
 
 const recordPlaceholder = <Skeleton.Paragraph rows={2} />
 
@@ -9,6 +9,15 @@ export function FeedbackSection() {
   return (
     <section className="ds-section ds-section--stack" aria-labelledby="ds-feedback-title">
       <h2 className="ds-section__title" id="ds-feedback-title">状态与反馈</h2>
+      <div className="ds-example">
+        <h3 className="ds-example__title">商品状态与库存</h3>
+        <div className="ds-row">
+          <Tag color="green">上架</Tag>
+          <Tag color="grey">下架</Tag>
+          <Tag color="amber">低库存</Tag>
+          <Tag color="red">缺货</Tag>
+        </div>
+      </div>
       <div className="ds-example">
         <h3 className="ds-example__title">头像与徽标</h3>
         <div className="ds-row">

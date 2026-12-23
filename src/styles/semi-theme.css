@@ -5,6 +5,11 @@
  */
 html body,
 html body[theme-mode='dark'] {
+  --semi-color-disabled-text: var(--color-disabled);
+  --semi-color-disabled-bg: var(--color-bg-subtle);
+  --semi-color-fill-2: var(--color-bg-neutral);
+  --semi-color-bg-1: var(--color-bg-surface);
+  --semi-color-bg-2: var(--color-bg-surface);
   /* 主色 */
   --semi-color-primary: var(--color-primary);
   --semi-color-primary-hover: var(--color-primary-hover);
@@ -47,9 +52,10 @@ html body[theme-mode='dark'] {
   --semi-color-bg-0: var(--color-bg-surface);
   --semi-color-nav-bg: var(--color-bg-nav);
   --semi-color-fill-0: var(--color-bg-subtle);
-  --semi-color-fill-1: var(--color-border);
+  --semi-color-fill-1: var(--color-bg-hover);
   --semi-border-radius-small: var(--radius);
-  --semi-border-radius-medium: var(--radius-lg);
+  --semi-border-radius-medium: var(--radius);
+  --semi-border-radius-large: var(--radius-lg);
 
   /* 阴影（浮层） */
   --semi-color-shadow: var(--color-shadow);
@@ -62,7 +68,7 @@ html body[theme-mode='dark'] {
 }
 
 /* 白底描边控件和所在的工具栏形成清晰层次，校验与焦点边框仍由组件绘制。 */
-body :is(.semi-input-wrapper, .semi-input-textarea-wrapper, .semi-select) {
+body :is(.semi-input-wrapper, .semi-input-textarea-wrapper, .semi-select, .semi-tree-select, .semi-tagInput, .semi-cascader) {
   --semi-color-fill-0: var(--color-bg-surface);
   --semi-color-fill-1: var(--color-bg-hover);
   --semi-color-fill-2: var(--color-primary-light);
@@ -76,11 +82,14 @@ body .semi-input-textarea-wrapper:not(
   .semi-input-textarea-wrapper-focus, .semi-input-textarea-wrapper-disabled, .semi-input-textarea-wrapper-readonly,
   .semi-input-textarea-wrapper-error, .semi-input-textarea-wrapper-warning, .semi-input-textarea-borderless
 ),
+body :is(.semi-tree-select, .semi-tagInput, .semi-cascader):not(:focus-within, [class*="-focus"], [class*="-error"], [class*="-warning"], [class*="-disabled"], [class*="-open"]),
 body .semi-select:not(
   :focus, .semi-select-focus, .semi-select-open, .semi-select-disabled,
   .semi-select-error, .semi-select-warning, .semi-select-borderless
 ) {
   border-color: var(--color-border-strong);
+
+  &:hover { border-color: var(--color-focus); }
 }
 
 /* 将无底色的中性按钮与正文区分开。 */
@@ -96,6 +105,7 @@ body .semi-button:focus-visible {
 
 body .semi-button:not(.semi-button-size-small, .semi-button-size-large),
 body .semi-input-wrapper-default,
+body .semi-tagInput-default,
 body .semi-select:not(.semi-select-small, .semi-select-large),
 body .semi-tree-select:not(.semi-tree-select-small, .semi-tree-select-large),
 body .semi-cascader:not(.semi-cascader-small, .semi-cascader-large),
@@ -103,7 +113,72 @@ body .semi-datepicker-range-input:not(.semi-datepicker-range-input-small, .semi-
   min-height: var(--control-height);
 }
 
+/* Semi 的部分组件直接声明字体，浮层与正文统一采用项目字体栈。 */
+body :is(.semi-table, .semi-button, .semi-input, .semi-input-textarea, .semi-select,
+  .semi-tree-select, .semi-tag, .semi-dropdown, .semi-select-dropdown, .semi-form,
+  .semi-checkbox, .semi-radio, .semi-modal, .semi-sidesheet, .semi-tooltip,
+  .semi-toast, .semi-notification, .semi-empty, .semi-datepicker) {
+  font-family: var(--font-family);
+}
+
+body .semi-button {
+  font-weight: var(--font-weight-medium);
+}
+
+body .semi-button-tertiary.semi-button-outline:not(.semi-button-disabled) {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-2);
+  background: var(--color-bg-surface);
+
+  &:hover, &[aria-expanded='true'] {
+    border-color: var(--color-focus);
+    color: var(--color-primary);
+    background: var(--color-row-hover);
+  }
+
+  &:active { background: var(--color-primary-light); }
+}
+
+body :is(.semi-input-wrapper-focus, .semi-select-focus, .semi-select-open, .semi-input-textarea-wrapper-focus):not([class*="-error"], [class*="-warning"]) {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+body :is(.semi-dropdown, .semi-select-dropdown, .semi-popover, .semi-toast-content, .semi-notification-notice) {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+}
+
+body .semi-modal-content { border-radius: var(--radius-lg); }
+
+body :is(.semi-modal-title, .semi-sidesheet-title) {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+body .semi-form-field-label {
+  color: var(--color-text-1);
+  font-weight: var(--font-weight-medium);
+}
+
+body .semi-tag:not(.semi-tag-small, .semi-tag-large) {
+  height: var(--tag-height);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+body .semi-table-thead > .semi-table-row > .semi-table-row-head {
+  height: var(--table-heading-height);
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-2);
+}
+
 body .semi-table-tbody > .semi-table-row > .semi-table-row-cell {
+  height: var(--table-row-height);
   border-bottom-color: var(--color-border-row);
 }
 
@@ -118,7 +193,7 @@ body .semi-sidesheet-header {
 }
 
 body .semi-sidesheet-body {
-  padding-block: var(--space-4);
+  padding: var(--space-4) var(--space-6);
 }
 
 body .semi-sidesheet-footer {

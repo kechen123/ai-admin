@@ -15,6 +15,7 @@ export function ActionsSection() {
           主要按钮
         </Button>
         <Button onClick={() => demoFeedback('次要操作（演示反馈）')}>次要按钮</Button>
+        <Button type="tertiary" theme="outline" onClick={() => demoFeedback('辅助操作（演示反馈）')}>描边按钮</Button>
         <Button type="danger" theme="solid" onClick={() => demoFeedback('危险操作（演示反馈）')}>
           危险按钮
         </Button>
@@ -25,7 +26,7 @@ export function ActionsSection() {
         <Button type="primary" theme="solid" loading>加载中</Button>
       </div>
       <p className="ds-note">
-        每个区域保留一个主操作。提交期间显示加载状态，危险操作配明确的文字说明。
+        默认控件高 34px，圆角 6px。每个区域保留一个主操作。提交期间显示加载状态，危险操作配明确的文字说明。
       </p>
     </section>
   )

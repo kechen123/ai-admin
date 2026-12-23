@@ -28,20 +28,19 @@ export function useTreeDirectoryList<Row>({ key, fetchList, statuses, conditions
     holdPageCorrection: detailOpen || (nodeId !== conditions.defaults.nodeId && (!treeReady || invalid)),
     conditionOverride: fallback ? conditions.defaults : undefined,
   })
-  const { list } = directory
+  const { resolvedPage } = directory
   const fixupKey = fallback ? JSON.stringify(normalizeDirectoryQuery(params, statuses, conditions)) : ''
 
   // 以回退请求的结果一次校正节点与页码，失败时保留原查询供重试。
   useEffect(() => {
-    if (detailOpen || !fixupKey || list.isPlaceholderData || !list.isSuccess || !list.data) return
+    if (detailOpen || !fixupKey || resolvedPage === undefined) return
     const current = readCurrentRoute()
     if (current.pathname !== pathname || current.search !== search) return
-    const resultPage = list.data.page
     setParams((latest) => {
       if (JSON.stringify(normalizeDirectoryQuery(latest, statuses, conditions)) !== fixupKey) return latest
-      return applyListQueryUpdate(latest, { ...conditions.defaults, page: resultPage }, conditions.defaults)
+      return applyListQueryUpdate(latest, { ...conditions.defaults, page: resolvedPage }, conditions.defaults)
     }, { replace: true })
-  }, [detailOpen, fixupKey, list.isPlaceholderData, list.isSuccess, list.data, pathname, search, statuses, conditions, setParams])
+  }, [detailOpen, fixupKey, resolvedPage, pathname, search, statuses, conditions, setParams])
 
   return directory
 }

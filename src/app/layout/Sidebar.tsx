@@ -19,8 +19,8 @@ function BrandMark() {
     <svg
       className="admin-sidebar__logo"
       viewBox="0 0 24 24"
-      width="24"
-      height="24"
+      width="28"
+      height="28"
       aria-hidden="true"
       focusable="false"
     >
@@ -67,9 +67,9 @@ function NavGroup({ node, collapsed, activePath, children }: {
             data-current-branch={Boolean(activeChildPath) && childrenHidden}
             onClick={() => setState((current) => ({ ...current, expanded: !current.expanded }))}
           >
-            <node.icon size={16} strokeWidth={2} aria-hidden="true" />
+            <node.icon size={18} strokeWidth={1.8} aria-hidden="true" />
             <span className="admin-nav__label">{node.name}</span>
-            <ChevronRight className="admin-nav__chevron" size={14} aria-hidden="true" />
+            <ChevronRight className="admin-nav__chevron" size={16} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -111,7 +111,7 @@ export function Sidebar({ collapsed, activePath, onToggle, onNavigate }: Sidebar
         aria-current={isActive ? 'page' : undefined}
         aria-label={collapsed ? node.name : undefined}
       >
-        <node.icon size={16} strokeWidth={2} aria-hidden="true" focusable="false" />
+        <node.icon size={18} strokeWidth={1.8} aria-hidden="true" focusable="false" />
         {collapsed ? null : <span className="admin-nav__label">{node.name}</span>}
       </Link>
     )
@@ -143,9 +143,9 @@ export function Sidebar({ collapsed, activePath, onToggle, onNavigate }: Sidebar
             aria-label={collapsed ? '展开侧栏' : '收起侧栏'}
           >
             {collapsed ? (
-              <PanelLeftOpen size={16} strokeWidth={2} aria-hidden="true" focusable="false" />
+              <PanelLeftOpen size={18} strokeWidth={1.8} aria-hidden="true" focusable="false" />
             ) : (
-              <PanelLeftClose size={16} strokeWidth={2} aria-hidden="true" focusable="false" />
+              <PanelLeftClose size={18} strokeWidth={1.8} aria-hidden="true" focusable="false" />
             )}
             {collapsed ? null : <span className="admin-sidebar__toggle-label">收起侧栏</span>}
           </button>

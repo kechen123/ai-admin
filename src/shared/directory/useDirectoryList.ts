@@ -41,8 +41,10 @@ export function useDirectoryList<Row, Extra extends Record<string, string> = {}>
     placeholderData: keepPreviousData,
     retry: false,
   })
-  // 占位数据与过期结果不写回页码
-  const resolvedPage = list.isPlaceholderData ? undefined : list.data?.page
+  // 刷新期间可以继续展示缓存，但要等当前查询成功后才能改写页码。
+  const resolvedPage = list.isSuccess && !list.isPlaceholderData && list.fetchStatus === 'idle'
+    ? list.data.page
+    : undefined
 
   useEffect(() => {
     if (holdPageCorrection || resolvedPage === undefined || resolvedPage === query.page) return
@@ -65,5 +67,5 @@ export function useDirectoryList<Row, Extra extends Record<string, string> = {}>
     return normalizeDirectoryQuery(new URLSearchParams(current.search), statuses, conditions)
   }
 
-  return { query, list, update, readCurrentQuery, refresh: () => client.invalidateQueries({ queryKey: [key] }) }
+  return { query, list, resolvedPage, update, readCurrentQuery, refresh: () => client.invalidateQueries({ queryKey: [key] }) }
 }

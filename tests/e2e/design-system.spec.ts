@@ -47,7 +47,10 @@ test('上传支持键盘选文件、移除、拖拽和校验', async ({ page }) 
   await expect(trigger).toBeFocused()
 })
 
-test('方形图片上传支持拖放、预览和撤回', async ({ page }) => {
+test('方形图片上传支持拖放、全屏预览、悬浮更换和移除', async ({ page }) => {
+  // 上方表格加载完成后再定位鼠标，避免行数变化移动图片组件。
+  const dataSection = page.getByRole('region', { name: '数据展示' })
+  await expect(dataSection.getByRole('button', { name: '详情', exact: true }).first()).toBeVisible()
   const upload = page.getByRole('group', { name: '图片上传', exact: true })
   const tile = upload.getByRole('button', { name: '选择图片', exact: true })
   const box = await tile.boundingBox()
@@ -62,10 +65,34 @@ test('方形图片上传支持拖放、预览和撤回', async ({ page }) => {
   })
   try {
     await tile.dispatchEvent('drop', { dataTransfer })
-    await expect(upload.getByRole('img', { name: '示例图片缩略图' })).toBeVisible()
-    await upload.getByRole('button', { name: '查看大图' }).click()
-    await expect(upload.getByRole('img', { name: '示例图片大图' })).toBeVisible()
-    await upload.getByRole('button', { name: '移除图片' }).click()
+    const thumbnail = upload.getByRole('img', { name: '示例图片缩略图' })
+    await expect(thumbnail).toBeVisible()
+    const previewTrigger = upload.getByRole('button', { name: '查看大图' })
+    const replace = upload.getByRole('button', { name: '更换图片' })
+    const remove = upload.getByRole('button', { name: '移除图片' })
+    await expect(replace).toHaveCSS('opacity', '0')
+    await expect(remove).toHaveCSS('opacity', '0')
+    await previewTrigger.hover({ position: { x: 20, y: 20 } })
+    await expect(replace).toHaveCSS('opacity', '1')
+    await expect(remove).toHaveCSS('opacity', '1')
+
+    const chooserReady = page.waitForEvent('filechooser')
+    await replace.click()
+    await (await chooserReady).setFiles('src/pages/design-system/assets/coffee-on-white.jpg')
+    await expect(thumbnail).toHaveAttribute('src', /^data:image\/jpeg;/)
+
+    await previewTrigger.click({ position: { x: 20, y: 20 } })
+    const preview = page.getByRole('dialog', { name: '示例图片预览' })
+    await expect(preview.getByRole('img', { name: '示例图片大图' })).toBeVisible()
+    const previewBox = await preview.boundingBox()
+    expect(previewBox).toMatchObject({ x: 0, y: 0, ...page.viewportSize() })
+    await expect(preview.getByRole('button', { name: '关闭图片预览' })).toBeFocused()
+    await preview.getByRole('button', { name: '关闭图片预览' }).click()
+    await expect(preview).toBeHidden()
+    await expect(previewTrigger).toBeFocused()
+
+    await previewTrigger.hover({ position: { x: 20, y: 20 } })
+    await remove.click()
     await expect(tile).toBeFocused()
   } finally {
     await dataTransfer.dispose()

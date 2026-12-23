@@ -87,6 +87,45 @@ test('连续修改每页条数并翻页时保留新条数', async ({ page }) => 
   await expect(list.getByRole('row')).toHaveCount(17)
 })
 
+test('重新请求页码时，缓存里的旧页码不会提前改写地址', async ({ page }) => {
+  await page.addInitScript(() => {
+    const fetchList = window.fetch.bind(window)
+    const release = new Promise<void>((resolve) => {
+      window.addEventListener('release-page-four', () => resolve(), { once: true })
+    })
+    let pageFourAvailable = false
+    window.addEventListener('enable-page-four', () => { pageFourAvailable = true }, { once: true })
+    window.fetch = async (input, init) => {
+      if (typeof input !== 'string') return fetchList(input, init)
+      const url = new URL(input, window.location.href)
+      if (url.pathname !== '/api/demo/products' || url.searchParams.get('page') !== '4') {
+        return fetchList(input, init)
+      }
+      if (!pageFourAvailable) {
+        url.searchParams.set('page', '3')
+        const response = await fetchList(url.href, init)
+        return Response.json({ ...await response.json(), total: 30 })
+      }
+      document.documentElement.dataset.pageFour = 'pending'
+      await release
+      return fetchList(input, init)
+    }
+  })
+
+  await page.goto('/products?page=4')
+  const list = page.getByRole('region', { name: '商品列表' })
+  await expect(page).toHaveURL(/page=3$/)
+  await expect(list.getByText('共 36 件商品')).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('enable-page-four')))
+  await list.getByRole('button', { name: '第 4 页' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-page-four', 'pending')
+  await expect(page).toHaveURL(/page=4$/)
+
+  await page.evaluate(() => window.dispatchEvent(new Event('release-page-four')))
+  await expect(list.getByText('第 31–36 条，')).toBeVisible()
+  await expect(page).toHaveURL(/page=4$/)
+})
+
 test('旧分页响应迟到时不会覆盖当前列表或页码', async ({ page }) => {
   await page.addInitScript(() => {
     const fetchList = window.fetch.bind(window)

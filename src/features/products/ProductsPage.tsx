@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Table, Tag } from '@douyinfe/semi-ui-19'
 import type { ColumnProps } from '@douyinfe/semi-ui-19/lib/es/table'
 import { ImageIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '@/shared/http/ApiError'
 import { useAuth } from '@/app/auth/authContext'
+import { categoryTreeKey, fetchCategoryTree } from '@/features/categories/categoriesApi'
+import { buildCategoryTree } from '@/features/categories/categoryHierarchy'
 import { useDirectoryConfirmation } from '@/shared/directory/DirectoryConfirmation'
 import { useDirectoryEditor } from '@/shared/directory/useDirectoryEditor'
 import { DirectoryDate, DirectoryStatus } from '@/shared/directory/DirectoryCells'
@@ -21,7 +23,7 @@ import { useDirectoryWidth } from '@/shared/directory/useDirectoryWidth'
 import { useRecordLocation } from '@/shared/directory/useRecordLocation'
 import { readViewQuery, saveViewQuery, useDirectoryPreferences } from '@/shared/directory/directoryViewPreference'
 import { deleteProduct, fetchProducts, resetProducts, saveProduct, updateProductStatuses } from './productsApi'
-import { lowStockThreshold, matchesProductFilters, productCategorySelect, productConditions, productDetailKey, productPrice, productStatusLabels } from './productModel'
+import { createProductCategorySelect, lowStockThreshold, matchesProductFilters, productCategoryLabel, productConditions, productDetailKey, productPrice, productStatusLabels } from './productModel'
 import type { ManagedProduct, ProductFields } from './productModel'
 import './products.css'
 
@@ -35,6 +37,23 @@ const sortOptions = [
   { value: 'category:asc', label: '分类升序' }, { value: 'category:desc', label: '分类降序' },
   { value: 'status:asc', label: '先看已上架' }, { value: 'status:desc', label: '先看已下架' },
 ]
+
+function ProductThumbnail({ source }: { source?: string }) {
+  const [failed, setFailed] = useState<string>()
+  return (
+    <span className="products-table__thumbnail" aria-hidden="true">
+      {source && source !== failed
+        ? <img src={source} alt="" loading="lazy" width="40" height="40" onError={() => setFailed(source)} />
+        : <ImageIcon size={18} />}
+    </span>
+  )
+}
+
+// 桌面表格按字段最小宽度和剩余空间权重排版。隐藏列后只在可见数据列间重新分配。
+const productWidths = {
+  name: [202, 26], category: [100, 15], price: [94, 12],
+  stock: [120, 16], status: [66, 12], updatedAt: [146, 19],
+} as const
 
 function StockCell({ stock }: { stock: number }) {
   const warning = stock === 0
@@ -57,6 +76,17 @@ export function ProductsPage() {
   const { hidden } = preferences
   const detail = useRecordLocation('product', addRef)
   const client = useQueryClient()
+  const canViewCategories = can('categories:view')
+  const categoryQuery = useQuery({
+    queryKey: categoryTreeKey('normal'),
+    queryFn: ({ signal }) => fetchCategoryTree('normal', signal),
+    enabled: canViewCategories,
+    retry: false,
+  })
+  const categoryData = canViewCategories ? categoryQuery.data?.categories : undefined
+  const categoryTree = useMemo(() => buildCategoryTree(categoryData ?? []), [categoryData])
+  const categorySelect = useMemo(() => createProductCategorySelect(categoryTree), [categoryTree])
+  const categoryStatus = !canViewCategories ? 'unavailable' : categoryData ? 'ready' : categoryQuery.isError ? 'error' : 'loading'
   const [highlight, setHighlight] = useState<string>()
   const [selection, setSelection] = useState<{ queryKey: string; ids: string[] }>()
   const { query, list, update, readCurrentQuery, refresh } = useDirectoryList('demo-products', fetchProducts, productStatusLabels, productConditions,
@@ -64,7 +94,6 @@ export function ProductsPage() {
   const queryKey = JSON.stringify(query)
   if (selection && selection.queryKey !== queryKey) setSelection(undefined)
   const compact = tableWidth > 0 && tableWidth < 920
-  const wide = tableWidth >= 1440
   const showStock = !compact || tableWidth >= 480
   const filtered = Boolean(query.keyword || query.status !== 'all' || query.category !== 'all')
   const canEdit = can('products:update')
@@ -128,39 +157,52 @@ export function ProductsPage() {
     })
   }
 
+  const actionWidth = compact ? 108 : 144
+  const selectionWidth = compact ? 36 : 48
+  const available = tableWidth - (canEdit ? selectionWidth : 0) - (canEdit || canDelete ? actionWidth : 0)
+  const visible = Object.entries(productWidths).filter(([key]) => !hidden.includes(key))
+  const extra = Math.max(0, available - visible.reduce((sum, [, [min]]) => sum + min, 0))
+  const weight = visible.reduce((sum, [, [, share]]) => sum + share, 0)
+  function columnWidth(key: keyof typeof productWidths) {
+    const [min, share] = productWidths[key]
+    return min + Math.floor(extra * share / weight)
+  }
+
   const columns: ColumnProps<ManagedProduct>[] = [
     { title: '商品名称', dataIndex: 'name', render: (name: string, product: ManagedProduct) => (
       <div className="products-table__identity">
-        {!compact ? <span className="products-table__thumbnail" aria-hidden="true">
-          {product.coverImage ? <img src={product.coverImage} alt="" loading="lazy" width="32" height="32" /> : <ImageIcon size={16} />}
-        </span> : null}
+        {!compact ? <ProductThumbnail source={product.coverImage} /> : null}
         <div className="products-table__name">
-          <Link {...detail.link(product.id, name)}>{name}</Link>
-          {hidden.includes('sku') ? null : <span>{product.sku}</span>}
+          <Link {...detail.link(product.id, name)} title={name}>{name}</Link>
+          {hidden.includes('sku') ? null : <span title={product.sku}>{product.sku}</span>}
         </div>
       </div>
     ) },
     ...(!compact ? [
-      { title: '分类', dataIndex: 'category', width: wide ? '13%' : 100 },
+      { title: '分类', dataIndex: 'category', width: columnWidth('category'), render: (name: string, product: ManagedProduct) => (
+        <span className="products-table__value" title={product.categoryTrail?.length ? productCategoryLabel(product.categoryTrail) : name}>
+          {product.categoryTrail?.at(-1)?.name ?? name}
+        </span>
+      ) },
       {
-        title: '售价', dataIndex: 'price', width: wide ? '9%' : 100, align: 'right',
+        title: '售价', dataIndex: 'price', width: columnWidth('price'), align: 'right',
         render: (price: number) => {
           const formatted = productPrice.format(price)
           return <span className="products-table__value directory-table__number" title={formatted}>{formatted}</span>
         },
       },
     ] satisfies ColumnProps<ManagedProduct>[] : []),
-    ...(showStock ? [{ title: <span className="products-table__stock-heading">库存</span>, dataIndex: 'stock', width: wide ? '12%' : 124, align: 'right' as const,
+    ...(showStock ? [{ title: <span className="products-table__stock-heading">库存</span>, dataIndex: 'stock', width: compact ? 120 : columnWidth('stock'), align: 'right' as const,
       render: (stock: number) => <StockCell stock={stock} /> }] : []),
     {
-      title: '状态', dataIndex: 'status', width: wide ? '8%' : compact ? 62 : 76,
+      title: '状态', dataIndex: 'status', width: compact ? 62 : columnWidth('status'),
       render: (status: ManagedProduct['status']) =>
         <DirectoryStatus active={status === 'listed'}>{productStatusLabels[status]}</DirectoryStatus>,
     },
-    ...(!compact ? [{ title: '更新时间', dataIndex: 'updatedAt', width: wide ? '13%' : 152,
+    ...(!compact ? [{ title: '更新时间', dataIndex: 'updatedAt', width: columnWidth('updatedAt'),
       render: (value: string) => <DirectoryDate value={value} /> }] : []),
     ...(canEdit || canDelete ? [{
-      title: '操作', key: 'actions', width: compact ? 100 : 116,
+      title: '操作', key: 'actions', width: actionWidth,
       render: (_value, product) => (
         <RowActions deleteInMenu name={product.name} disabled={list.isPlaceholderData}
           onEdit={canEdit ? (button) => editor.open(button, product) : undefined}
@@ -197,7 +239,7 @@ export function ProductsPage() {
             }}>取消选择</Button>
           </div> : undefined}
         header={<DirectoryFilterBar entity="商品" keywordLabel="商品名称或 SKU" applied={query} showApplied
-          statuses={productStatusLabels} select={productCategorySelect} onApply={(filters) => update({ ...filters, page: 1 })}
+          statuses={productStatusLabels} select={categorySelect} onApply={(filters) => update({ ...filters, page: 1 })}
           tools={<DirectoryListActions entity="商品" sort={sort} addRef={addRef}
             viewSettings={user ? {
               columns: optionalProductColumns,
@@ -211,7 +253,7 @@ export function ProductsPage() {
           rowKey="id" size="small" columns={columns} dataSource={rows} pagination={false}
           rowClassName={(product: ManagedProduct) => product.id === highlight && !list.isPlaceholderData ? 'products-table__row--saved' : ''}
           rowSelection={canEdit ? {
-            width: compact ? 36 : 44,
+            width: selectionWidth,
             disabled: list.isPlaceholderData,
             selectedRowKeys: selected,
             getCheckboxProps: (product) => ({ 'aria-label': `选择 ${product.name}`, disabled: list.isPlaceholderData }),
@@ -222,7 +264,8 @@ export function ProductsPage() {
             onRetry={() => void list.refetch()} />} />
       </DirectoryTable>
       <ProductDetails {...detail} />
-      <ProductEditor product={editor.row} {...editor.editorProps} />
+      <ProductEditor product={editor.row} categories={categoryTree} categoryStatus={categoryStatus}
+        retryCategories={() => void categoryQuery.refetch()} {...editor.editorProps} />
       {confirmation.dialog}
     </div>
   )

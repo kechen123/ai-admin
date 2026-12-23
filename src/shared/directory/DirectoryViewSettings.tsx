@@ -15,6 +15,7 @@ export function DirectoryViewSettings({ entity, columns, preferences, getCurrent
   afterSwitch?: ReactNode
 }) {
   const trigger = useRef<HTMLSpanElement>(null)
+  const returnFocus = useRef<HTMLElement | null>(null)
   const columnTrigger = useRef<HTMLSpanElement>(null)
   const { hidden, compact, views, update } = preferences
   const [dialog, setDialog] = useState<{ kind: 'views' | 'columns'; visible: boolean }>({ kind: 'views', visible: false })
@@ -26,6 +27,7 @@ export function DirectoryViewSettings({ entity, columns, preferences, getCurrent
     && view.hidden.every((column) => hidden.includes(column))) : undefined
 
   function open(which: 'views' | 'columns') {
+    returnFocus.current = which === 'columns' ? columnTrigger.current : trigger.current
     setDialog({ kind: which, visible: true })
   }
 
@@ -37,7 +39,11 @@ export function DirectoryViewSettings({ entity, columns, preferences, getCurrent
     update((current) => ({ ...current, hidden: view.hidden, compact: view.compact }))
     onApply(view)
     if (dialog.visible) close()
-    else trigger.current?.querySelector('button')?.focus({ preventScroll: true })
+    else {
+      // 用户可能在列设置退出动画结束前已应用视图，关闭回调应沿用最新目标。
+      returnFocus.current = trigger.current
+      trigger.current?.querySelector('button')?.focus({ preventScroll: true })
+    }
   }
 
   function toggleColumn(column: string) {
@@ -101,9 +107,7 @@ export function DirectoryViewSettings({ entity, columns, preferences, getCurrent
         onCancel={close} afterClose={() => {
           setName('')
           setMessage('')
-          const source = dialog.kind === 'columns' ? columnTrigger.current : trigger.current
-          const button = source?.querySelector('button')
-          button?.focus({ preventScroll: true })
+          returnFocus.current?.querySelector('button')?.focus({ preventScroll: true })
         }}>
         {!toolbar || dialog.kind === 'columns' ? <>
         <fieldset className="directory-views__columns">

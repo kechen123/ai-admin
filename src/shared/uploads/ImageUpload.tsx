@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Button } from '@douyinfe/semi-ui-19'
-import { Plus } from 'lucide-react'
+import { Eye, ImagePlus, Plus, X } from 'lucide-react'
 import { UploadImage } from './UploadImage'
 import './uploads.css'
 
@@ -22,6 +21,7 @@ export function ImageUpload({ id, label, value, onChange, disabled, accept, hint
   removeLabel = '移除图片', prepareImage, onPendingChange }: ImageUploadProps) {
   const input = useRef<HTMLInputElement>(null)
   const tile = useRef<HTMLButtonElement>(null)
+  const preview = useRef<HTMLDialogElement>(null)
   const active = useRef<AbortController>(null)
   const pendingListener = useRef(onPendingChange)
   const hintId = useId()
@@ -29,9 +29,8 @@ export function ImageUpload({ id, label, value, onChange, disabled, accept, hint
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [dragging, setDragging] = useState(false)
-  const [expanded, setExpanded] = useState(false)
   const blocked = disabled || pending
-  const tileLabel = value ? (expanded ? '收起大图' : '查看大图') : '选择图片'
+  const tileLabel = value ? '查看大图' : '选择图片'
 
   useEffect(() => { pendingListener.current = onPendingChange }, [onPendingChange])
 
@@ -70,34 +69,42 @@ export function ImageUpload({ id, label, value, onChange, disabled, accept, hint
 
   return (
     <div className="image-upload">
-      <div className="image-upload__controls">
+      <div className="image-upload__controls"
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes('Files')) return
+          event.preventDefault()
+          if (!blocked) setDragging(true)
+        }} onDragLeave={(event) => {
+          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDragging(false)
+        }} onDrop={(event) => {
+          event.preventDefault()
+          setDragging(false)
+          void selectImage(event.dataTransfer.files)
+        }}>
         <button type="button" ref={tile} id={id} className="image-upload__tile" disabled={blocked}
           aria-label={tileLabel} title={tileLabel} aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-          aria-expanded={value ? expanded : undefined} aria-busy={pending} data-filled={Boolean(value)}
+          aria-haspopup={value ? 'dialog' : undefined} aria-busy={pending} data-filled={Boolean(value)}
           data-dragging={dragging && !blocked}
-          onClick={() => value ? setExpanded(!expanded) : input.current?.click()}
-          onDragOver={(event) => {
-            if (!event.dataTransfer.types.includes('Files')) return
-            event.preventDefault()
-            if (!blocked) setDragging(true)
-          }} onDragLeave={(event) => {
-            if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDragging(false)
-          }} onDrop={(event) => {
-            event.preventDefault()
-            setDragging(false)
-            void selectImage(event.dataTransfer.files)
-          }}>
-          {value ? <UploadImage source={value} alt={`${label}缩略图`} /> : <Plus size={28} strokeWidth={1.5} aria-hidden="true" />}
+          onClick={() => value ? preview.current?.showModal() : input.current?.click()}>
+          {value ? <>
+            <UploadImage source={value} alt={`${label}缩略图`} />
+            <span className="image-upload__preview-hint" aria-hidden="true"><Eye size={14} />预览</span>
+          </> : <Plus size={28} strokeWidth={1.5} aria-hidden="true" />}
         </button>
-        {value ? <div className="image-upload__actions">
-          <Button theme="borderless" disabled={blocked} onClick={() => input.current?.click()}>{replaceLabel}</Button>
-          <Button type="tertiary" theme="borderless" disabled={blocked} onClick={() => {
-            setError('')
-            setExpanded(false)
-            onChange?.('')
-            tile.current?.focus()
-          }}>{removeLabel}</Button>
-        </div> : null}
+        {value && !blocked ? <>
+          <button type="button" className="image-upload__icon-button image-upload__replace" aria-label={replaceLabel}
+            title={replaceLabel} onClick={() => input.current?.click()}>
+            <ImagePlus size={22} aria-hidden="true" />
+          </button>
+          <button type="button" className="image-upload__icon-button image-upload__remove" aria-label={removeLabel}
+            title={removeLabel} onClick={() => {
+              setError('')
+              onChange?.('')
+              tile.current?.focus()
+            }}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </> : null}
         <input ref={input} type="file" aria-label={`${label}文件`} accept={accept} hidden disabled={blocked}
           onChange={(event) => {
             void selectImage(event.currentTarget.files)
@@ -107,7 +114,19 @@ export function ImageUpload({ id, label, value, onChange, disabled, accept, hint
       <p id={hintId} className="upload-hint">{hint}</p>
       {pending ? <p className="upload-hint" role="status">正在处理图片…</p> : null}
       {error ? <p id={errorId} className="upload-error" role="alert">{error}</p> : null}
-      {value && expanded ? <div className="image-upload__preview"><UploadImage source={value} alt={`${label}大图`} /></div> : null}
+      {value ? <dialog ref={preview} className="image-upload__lightbox" aria-label={`${label}预览`}
+        onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close() }}
+        onKeyDown={(event) => {
+          // 由预览响应 Esc，避免同时触发商品编辑抽屉的关闭。
+          if (event.key === 'Escape') event.stopPropagation()
+        }}
+        onClose={() => tile.current?.focus({ preventScroll: true })}>
+        <button type="button" className="image-upload__icon-button image-upload__close" aria-label="关闭图片预览"
+          onClick={() => preview.current?.close()}>
+          <X size={24} aria-hidden="true" />
+        </button>
+        <UploadImage source={value} alt={`${label}大图`} />
+      </dialog> : null}
     </div>
   )
 }

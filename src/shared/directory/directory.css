@@ -1,6 +1,6 @@
-.directory-standard-page {
-  max-width: var(--directory-page-max-width);
-  margin-inline: auto;
+.page.directory-page,
+.page:has(.directory-standard-page) {
+  max-width: none;
 }
 
 .directory-standard-page__title {
@@ -28,7 +28,7 @@
 }
 
 .directory-filters {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
@@ -81,7 +81,7 @@
 
 .directory-filters__search-tools .directory-filters__keyword {
   flex: 1 1 180px;
-  max-width: 234px;
+  max-width: 280px;
 }
 
 .directory-filters__search-tools .semi-button-content {
@@ -115,15 +115,17 @@
 .directory-filters__panel:not([hidden]) {
   flex: 1 0 100%;
   align-items: flex-end;
-  padding-block-start: var(--space-3);
+  margin-top: var(--space-2);
+  gap: var(--space-4);
+  padding-block-start: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
 
 .directory-filters__panel .directory-filters__field {
   display: grid;
   gap: var(--space-1);
-  color: var(--color-text-3);
-  font-size: var(--font-size-sm);
+  color: var(--color-text-2);
+  font-size: var(--font-size-body);
 }
 
 .directory-filters__applied {
@@ -183,12 +185,22 @@
 }
 
 .directory-table .semi-table-tbody > .semi-table-row:is(:hover, .semi-table-row-hovered) > .semi-table-row-cell {
-  background: var(--color-bg-hover);
+  background: var(--color-row-hover);
 }
 
 .directory-table__actions {
   flex-wrap: nowrap;
   gap: var(--space-1);
+}
+
+/* 编辑与下拉操作共用一行，给更多箭头留出宽度。 */
+.directory-table__actions--menu .semi-button {
+  padding-inline: var(--space-1);
+}
+
+.directory-table__actions--menu .semi-button-content {
+  display: inline-flex;
+  align-items: center;
 }
 
 .directory-table__number {
@@ -202,8 +214,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 56px;
-  padding: var(--space-2) var(--space-4);
+  min-height: 60px;
+  padding: var(--space-3) var(--space-4);
   border-end-start-radius: inherit;
   border-end-end-radius: inherit;
   background: var(--color-bg-nav);
@@ -240,6 +252,16 @@
   max-width: 100%;
 }
 
+.directory-pagination {
+  gap: var(--space-1);
+}
+
+.directory-pagination .semi-button[aria-current='page'] {
+  background: var(--color-primary-light);
+  color: var(--color-primary-active);
+  border: 1px solid var(--color-focus);
+}
+
 .directory-pagination .semi-button {
   min-inline-size: var(--control-height);
   padding-inline: var(--space-1);
@@ -257,6 +279,7 @@
 }
 
 .directory-table--compact .semi-table-tbody > .semi-table-row > .semi-table-row-cell {
+  height: var(--space-10);
   padding-block: var(--space-1);
 }
 
@@ -305,6 +328,10 @@
 
 .directory-grid--narrow .directory-table__actions .semi-button {
   padding-inline: var(--space-1);
+}
+
+.directory-grid--narrow .directory-table__actions--menu {
+  gap: 0;
 }
 
 .directory-grid--narrow .directory-table__actions {

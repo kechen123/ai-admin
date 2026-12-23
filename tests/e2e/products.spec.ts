@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { apiFetch, demoLogin } from './auth'
+
+async function selectProductCategory(page: Page, form: Locator, name: string) {
+  await form.getByRole('combobox', { name: '分类*' }).click()
+  await page.getByPlaceholder('搜索分类', { exact: true }).fill(name)
+  await page.getByRole('treeitem').getByText(name, { exact: true }).click()
+}
 
 test.beforeEach(async ({ page }) => {
   await demoLogin(page, 'admin')
@@ -46,7 +53,7 @@ test('按名称、SKU、分类和状态筛选，并区分库存状态', async ({
   await filterToggle.press('Enter')
   await expect(filters.getByRole('combobox', { name: '商品分类' })).toBeFocused()
   await filters.getByRole('combobox', { name: '商品分类' }).click()
-  await page.getByRole('option', { name: '数码配件' }).click()
+  await page.getByRole('option', { name: /数码配件$/ }).click()
   await filters.getByRole('combobox', { name: '商品状态' }).click()
   await page.getByRole('option', { name: /上架$/ }).click()
   await expect(list.getByText('共 1 件商品')).toBeVisible()
@@ -59,6 +66,10 @@ test('按名称、SKU、分类和状态筛选，并区分库存状态', async ({
 })
 
 test('完成商品新增、编辑和删除，并校验 SKU、售价和库存', async ({ page }) => {
+  const addedCategory = await apiFetch(page, '/api/demo/categories', {
+    method: 'POST', body: { name: '随行杯', code: 'QA-TRAVEL-CUP', parentId: 'category-12', sortOrder: 30, status: 'active' },
+  })
+  expect(addedCategory.status).toBe(201)
   await page.goto('/products')
   await page.getByRole('button', { name: '新增商品' }).click()
   const create = page.getByRole('dialog', { name: '新增商品' })
@@ -71,8 +82,8 @@ test('完成商品新增、编辑和删除，并校验 SKU、售价和库存', a
   await expect(create.getByRole('combobox', { name: '上下架状态*' })).toHaveText('下架')
   await name.fill('陶土色杯垫')
   await sku.fill('home-001')
-  await create.getByRole('combobox', { name: '分类*' }).click()
-  await page.getByRole('option', { name: '餐厨用品' }).click()
+  await selectProductCategory(page, create, '随行杯')
+  await expect(create.getByRole('combobox', { name: '分类*' })).toHaveText('餐厨用品 / 杯具 / 随行杯')
   await price.fill('1.234')
   await stock.fill('1.5')
   await submit.click()
@@ -98,6 +109,8 @@ test('完成商品新增、编辑和删除，并校验 SKU、售价和库存', a
   const edit = page.getByRole('dialog', { name: '编辑商品' })
   await expect(edit.getByRole('textbox', { name: 'SKU*' })).toHaveValue('QA-COASTER')
   await expect(edit.getByRole('textbox', { name: '售价（元）*' })).toHaveValue('12.35')
+  await expect(edit.getByRole('combobox', { name: '分类*' })).toHaveText('餐厨用品 / 杯具 / 随行杯')
+  await selectProductCategory(page, edit, '玻璃杯')
   await edit.getByRole('textbox', { name: '商品名称*' }).fill('陶土色隔热杯垫')
   await edit.getByRole('combobox', { name: '上下架状态*' }).click()
   await page.getByRole('option', { name: /上架$/ }).click()
@@ -105,6 +118,13 @@ test('完成商品新增、编辑和删除，并校验 SKU、售价和库存', a
   await expect(edit).toBeHidden()
   const row = page.getByRole('row', { name: /QA-COASTER/ })
   await expect(row.getByText('上架', { exact: true })).toBeVisible()
+  await expect(row.getByText('玻璃杯', { exact: true })).toBeVisible()
+  await row.getByRole('link', { name: '查看详情 陶土色隔热杯垫' }).click()
+  const detail = page.getByRole('dialog', { name: '商品详情' })
+  await expect(detail.getByText('餐厨用品 / 杯具 / 玻璃杯', { exact: true })).toBeVisible()
+  await detail.getByRole('button', { name: '返回列表' }).click()
+  const parentMatches = await apiFetch(page, '/api/demo/products?category=category-12&keyword=QA-COASTER')
+  expect(parentMatches.body?.rows).toEqual([expect.objectContaining({ sku: 'QA-COASTER', categoryId: 'category-31' })])
 
   await row.getByRole('button', { name: '更多操作 陶土色隔热杯垫' }).press('Enter')
   await page.getByRole('menuitem', { name: '删除', exact: true }).press('Enter')
@@ -113,6 +133,17 @@ test('完成商品新增、编辑和删除，并校验 SKU、售价和库存', a
   await remove.getByRole('button', { name: '删除' }).click()
   await expect(row).toHaveCount(0)
   await expect(page.getByText('共 36 件商品')).toBeVisible()
+})
+
+test('旧商品保留无对应节点的分类，并拒绝无效的新分类 ID', async ({ page }) => {
+  const productUrl = '/api/demo/products/product-5'
+  const save = await apiFetch(page, productUrl, { method: 'PATCH', body: { notes: '保留历史分类' } })
+  expect(save.status).toBe(200)
+  expect(save.body).toMatchObject({ category: '出行收纳', notes: '保留历史分类' })
+
+  const invalid = await apiFetch(page, productUrl, { method: 'PATCH', body: { categoryId: 'category-missing' } })
+  expect(invalid.status).toBe(400)
+  expect(invalid.body).toMatchObject({ field: 'categoryId' })
 })
 
 for (const viewport of [{ width: 2184, height: 1269 }, { width: 390, height: 844 }]) {
@@ -130,7 +161,12 @@ for (const viewport of [{ width: 2184, height: 1269 }, { width: 390, height: 844
     const row = list.getByRole('row', { name: /HOME-001/ })
     const headerBefore = await header.boundingBox()
     const rowBefore = await row.boundingBox()
-    if (viewport.width === 2184) expect((await list.boundingBox())?.width).toBe(1760)
+    if (viewport.width === 2184) {
+      const content = page.getByRole('main')
+      const usable = await content.evaluate((el) => el.clientWidth - 2 * parseFloat(getComputedStyle(el).paddingLeft))
+      expect((await list.boundingBox())?.width).toBeCloseTo(usable, 0)
+      expect(headerBefore!.width).toBeLessThan(usable * 0.3)
+    }
 
     await firstProduct.press('Space')
     await expect(firstProduct).toBeChecked()
@@ -288,13 +324,17 @@ test('商品表单保存封面、日期和销售设置，编辑时可清除封�
   const chooser = await chooserReady
   await chooser.setFiles('src/pages/design-system/assets/coffee-on-white.jpg')
   await expect(form.getByRole('img', { name: '商品封面缩略图' })).toBeVisible()
-  await form.getByRole('button', { name: '查看大图' }).click()
-  await expect(form.getByRole('img', { name: '商品封面大图' })).toBeVisible()
-  await form.getByRole('button', { name: '收起大图' }).click()
+  const previewTrigger = form.getByRole('button', { name: '查看大图' })
+  await previewTrigger.click({ position: { x: 20, y: 20 } })
+  const preview = page.getByRole('dialog', { name: '商品封面预览' })
+  await expect(preview.getByRole('img', { name: '商品封面大图' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(preview).toBeHidden()
+  await expect(form).toBeVisible()
+  await expect(previewTrigger).toBeFocused()
   await form.getByRole('textbox', { name: '商品名称*' }).fill('演示咖啡杯')
   await form.getByRole('textbox', { name: 'SKU*' }).fill('QA-COVER-CUP')
-  await form.getByRole('combobox', { name: '分类*' }).click()
-  await page.getByRole('option', { name: '餐厨用品' }).click()
+  await selectProductCategory(page, form, '餐厨用品')
   await form.getByRole('textbox', { name: '售价（元）*' }).fill('39.90')
   await form.getByRole('spinbutton', { name: '库存*' }).fill('6')
   const tag = form.getByRole('textbox', { name: '商品标签' })
@@ -323,6 +363,7 @@ test('商品表单保存封面、日期和销售设置，编辑时可清除封�
   await expect(edit.getByRole('radio', { name: '门店自提' })).toBeChecked()
   await expect(edit.getByRole('checkbox', { name: '企业采购' })).toBeChecked()
   await expect(edit.getByRole('switch', { name: '推荐展示' })).toBeChecked()
+  await edit.getByRole('button', { name: '查看大图' }).hover({ position: { x: 20, y: 20 } })
   await edit.getByRole('button', { name: '移除封面' }).click()
   await expect(edit.getByRole('button', { name: '选择图片', exact: true })).toBeFocused()
   await edit.getByRole('button', { name: '保存修改' }).click()

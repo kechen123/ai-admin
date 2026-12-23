@@ -33,7 +33,7 @@ export function AccountMenu() {
       </Dropdown.Menu>
     }>
       <Button className="admin-topbar__account" theme="borderless" type="tertiary"
-        aria-label={signedIn ? '账号菜单' : '外观设置'} icon={signedIn ? <UserRound size={16} aria-hidden="true" /> : <ThemeIcon size={16} aria-hidden="true" />}>
+        aria-label={signedIn ? '账号菜单' : '外观设置'} icon={signedIn ? <UserRound size={18} aria-hidden="true" /> : <ThemeIcon size={16} aria-hidden="true" />}>
         {signedIn ? <span className="admin-topbar__user" title={user.name}>{user.name}</span> : <span className="admin-topbar__user">外观</span>}
         <ChevronDown size={13} aria-hidden="true" />
       </Button>

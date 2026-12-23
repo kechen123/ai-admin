@@ -68,6 +68,16 @@ export function ancestorIds(parentOf: ReadonlyMap<string, string | null>, id: st
   return chain
 }
 
+export function getCategoryTrail(byId: ReadonlyMap<string, ManagedCategory>, id: string) {
+  const trail: ManagedCategory[] = []
+  const visited = new Set<string>()
+  for (let node = byId.get(id); node && !visited.has(node.id); node = byId.get(node.parentId ?? '')) {
+    visited.add(node.id)
+    trail.push(node)
+  }
+  return trail.reverse()
+}
+
 /**
  * 计算有效的 Tab 入口（恒为可见节点）：
  * 优先上次焦点目标，其次其可见祖先，再次当前可见选中项（含其可见祖先），最后「全部分类」。

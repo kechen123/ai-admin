@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品管理 · V3 视觉对比</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:#1f2329;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+header,nav,figcaption{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:white;padding:16px 24px;border-bottom:1px solid #e3e7ee;justify-content:space-between}
+h1{font-size:20px;margin:0}
+button,select{background:white;color:inherit;font:inherit;border:1px solid #d5dae3;border-radius:6px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#e6f4ff;color:#0648a3;border-color:#0964dc}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:20px}
+figure{margin:0;min-width:0}
+figcaption{margin-bottom:10px;font-weight:600}
+a{color:#0964dc;text-decoration:none;margin-left:auto;font-weight:400}
+section{overflow:auto;border:1px solid #d5dae3;border-radius:8px;max-height:78vh}
+img{display:block;width:100%}
+.original img{width:auto}
+p{margin:0 20px 20px;color:#4e5969}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+<header><h1>商品管理 · V3 视觉对比</h1>
+<nav aria-label="对比选项"><select aria-label="视口与场景">
+<option value="1366x768">1366 × 768</option>
+<option value="1440x900" selected>1440 × 900</option>
+<option value="1920x1080">1920 × 1080</option>
+<option value="2048x1189">2048 × 1189</option>
+<option value="page1">1440 × 900 · 默认首页</option>
+<option value="pagination">1440 × 900 · 页尾</option>
+</select><button aria-pressed="false">原始尺寸 · 同步滚动</button></nav></header>
+<main>
+<figure><figcaption>改造前<a target="_blank" rel="noopener">打开原图 ↗</a></figcaption><section tabindex="0" aria-label="改造前截图"><img alt="改造前商品列表"></section></figure>
+<figure><figcaption>改造后 · V3<a target="_blank" rel="noopener">打开原图 ↗</a></figcaption><section tabindex="0" aria-label="改造后截图"><img alt="改造后商品列表"></section></figure>
+</main>
+<p>Windows Chrome · 100% 缩放。四档视口均为第 2 页，每页 20 条。开启原始尺寸后，拖动任一侧的滚动条可同步检查细节。</p>
+<script>
+const select=document.querySelector('select'), button=document.querySelector('button')
+const panes=[...document.querySelectorAll('section')]
+function render(){
+  panes.forEach((pane,i)=>{
+    const src=(i?'after/':'before/')+select.value+'.png'
+    pane.querySelector('img').src=src
+    pane.parentElement.querySelector('a').href=src
+    pane.scrollTo(0,0)
+  })
+}
+panes.forEach((pane,i)=>pane.onscroll=()=>panes[1-i].scrollTo(pane.scrollLeft,pane.scrollTop))
+select.onchange=render
+button.onclick=()=>button.setAttribute('aria-pressed',document.body.classList.toggle('original'))
+render()
+</script>
+</html>

@@ -3,12 +3,11 @@ import { categoriesUrl } from '@/features/categories/categoryModel'
 import type { CategoryFields, CategoryRow, ManagedCategory } from '@/features/categories/categoryModel'
 import { checkParent, collectSubtreeIds } from '@/features/categories/categoryHierarchy'
 import { requirePermission } from '@/mocks/auth/authGuard'
-import { createDemoStore, demoList, mockError, withDemoDelay } from '@/mocks/store/demoStore'
+import { demoList, mockError, withDemoDelay } from '@/mocks/store/demoStore'
 import { guardedWrite } from '@/mocks/logs/operationLog'
 import type { WriteOutcome } from '@/mocks/logs/operationLog'
-import { categorySeed } from './categorySeed'
+import { categoryStore as store } from './categoryStore'
 
-const store = createDemoStore('categories', categorySeed)
 const missing = '该分类已不存在。'
 const hasChildren = '该分类仍有子分类，请先移除或调整子分类。'
 
